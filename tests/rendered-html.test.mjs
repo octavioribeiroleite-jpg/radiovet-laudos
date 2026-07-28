@@ -23,8 +23,11 @@ test("server-renders the RadioVet library", async () => {
   assert.match(html, /<title>RadioVet \| Auxiliador de laudos radiográficos<\/title>/i);
   assert.match(html, /218 FICHAS \+ CONTEXTO THRALL/);
   assert.match(html, /Abrir guia de interpretação/);
-  assert.match(html, /Modelo \+ contexto Thrall/);
-  assert.match(html, /Hidrocefalia/);
+  assert.match(html, /class="portal-sidebar"/);
+  assert.match(html, /Estude por região/);
+  assert.match(html, /class="course-card-row"/);
+  assert.match(html, /Abrir conteúdo/);
+  assert.match(html, /Abscesso Periapical/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
 });
 

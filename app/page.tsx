@@ -241,6 +241,17 @@ const references: Reference[] = [
 ];
 
 const regionOrder = ["Crânio", "Cervical", "Coluna", "Membros", "Coxal", "Tórax", "Abdômen", "Gestacional", "Outros"];
+const regionModules: Record<string, { icon: string; description: string; tone: string }> = {
+  "Crânio": { icon: "CR", description: "Calota, cavidades nasais, bulas, dentes e articulações.", tone: "cranio" },
+  "Cervical": { icon: "CV", description: "Faringe, laringe, traqueia e estruturas cervicais.", tone: "cervical" },
+  "Coluna": { icon: "CO", description: "Alinhamento, discos, vértebras e alterações degenerativas.", tone: "coluna" },
+  "Membros": { icon: "MB", description: "Fraturas, lesões ósseas e doenças articulares.", tone: "membros" },
+  "Coxal": { icon: "CX", description: "Pelve, articulações coxofemorais e sacroilíacas.", tone: "coxal" },
+  "Tórax": { icon: "TX", description: "Pulmões, coração, pleura, mediastino e vias aéreas.", tone: "torax" },
+  "Abdômen": { icon: "AB", description: "Órgãos, trato gastrointestinal e sistema urinário.", tone: "abdomen" },
+  "Gestacional": { icon: "GE", description: "Avaliação gestacional, fetos e relação fetopélvica.", tone: "gestacional" },
+  "Outros": { icon: "OT", description: "Achados diversos, artefatos e materiais radiopacos.", tone: "outros" },
+};
 
 export default function Home() {
   const [region, setRegion] = useState("Todos");
@@ -255,6 +266,7 @@ export default function Home() {
   const [openGuideModules, setOpenGuideModules] = useState<string[]>([]);
   const [confirmOpen, setConfirmOpen] = useState(true);
   const [pitfallsOpen, setPitfallsOpen] = useState(false);
+  const [draftOpen, setDraftOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -294,6 +306,24 @@ COMENTÁRIOS
     setPitfallsOpen(false);
     setActive(item); setFullText(existing?.fullText ?? fullModelText(item));
   };
+  const openRegion = (nextRegion: string) => {
+    setRegion(nextRegion);
+    setSearch("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
+    <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
+      {item.visual ? <img src={item.visual.src} alt="" /> : <span>{regionModules[item.region]?.icon || "RX"}</span>}
+      <b>{item.kind === "pre-laudo" ? "MODELO PRONTO" : item.region.toUpperCase()}</b>
+    </div>
+    <div className="course-card-body">
+      <div className="card-meta"><span>{item.kind === "pre-laudo" ? "PRÉ-LAUDO" : "FICHA DE ESTUDO"}</span><small>{getThrallContext(item.title, item.region).chapter}</small></div>
+      <h3>{item.title}</h3>
+      <p>{item.model}</p>
+      <div className="card-impression"><b>Impressão direta</b><span>{item.impression}</span></div>
+      <span className="card-open-link">Abrir conteúdo <b>→</b></span>
+    </div>
+  </article>;
   const saveDraft = () => {
     if (!active || !fullText.trim()) return;
     const draft = { id: active.id, title: active.title, region: active.region, fullText: fullText.trim() };
@@ -331,14 +361,37 @@ COMENTÁRIOS
     </section>
   </main>;
 
-  return <main>
-    <header><div className="brand"><span className="brand-mark">R</span><span>RADIO<span>VET</span></span></div><p>Biblioteca de aprendizado</p><span className="header-note">Leia um modelo, entenda o sinal e adapte o texto.</span><BookLinks/><button className="header-guide-button" type="button" onClick={() => setGuideOpen(true)}>Guia Thrall</button></header>
-    {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
-    <section className="intro"><p className="eyebrow">218 FICHAS + CONTEXTO THRALL</p><h1>Reconheça a alteração.<br/><em>Entenda por que aparece.</em></h1><p>Cada ficha reúne descrição completa, impressão direta, sinais para procurar, mecanismo radiográfico, limitações, armadilhas e indicação de exames complementares.</p><button className="intro-guide-button" type="button" onClick={() => setGuideOpen(true)}>Abrir guia de interpretação <span>→</span></button></section>
-    <section className="learning-layout">
-      <aside className="region-nav"><p className="section-label">NAVEGAR POR REGIÃO</p>{["Todos", ...regionOrder.filter((item) => references.some((reference) => reference.region === item))].map((item) => <button type="button" className={region === item ? "active" : ""} onClick={() => setRegion(item)} key={item}>{item}<span>{item === "Todos" ? references.length : references.filter((reference) => reference.region === item).length}</span></button>)}</aside>
-      <section className="library"><div className="library-head"><div><p className="section-label">FICHAS PARA CONSULTA</p><h2>{region === "Todos" ? "Escolha uma região" : region}</h2></div><label className="search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar alteração ou estrutura" /></label></div><div className="reference-grid">{visible.map((item) => <article className={`learning-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>{item.visual && <div className="card-image"><img src={item.visual.src} alt="" /><span>Referência visual</span></div>}<div className="card-meta"><span>{item.kind === "pre-laudo" ? "PRÉ-LAUDO" : item.region.toUpperCase()}</span><small>Modelo + contexto Thrall</small></div><h3>{item.title}</h3><p>{item.model}</p><div className="card-impression"><b>Impressão direta</b><span>{item.impression}</span></div><div className="thrall-badge">THRALL · {getThrallContext(item.title, item.region).chapter}</div><span className="card-open-link">Abrir ficha completa <b>→</b></span></article>)}</div></section>
-      <aside className="draft-panel"><p className="section-label">MEU RASCUNHO</p><h2>Modelo completo</h2>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy}>{copied ? "Copiado" : "Copiar modelo"}</button></div><p className="disclaimer">Ferramenta de estudo e apoio à redação. A interpretação e responsabilidade técnica são do médico-veterinário.</p></aside>
+  return <main className="portal">
+    <header className="portal-header">
+      <div className="brand portal-brand"><span className="brand-mark">R</span><span>RADIO<span>VET</span></span></div>
+      <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
+      <BookLinks/>
+      <button className="header-guide-button" type="button" onClick={() => setGuideOpen(true)}>Guia de interpretação</button>
+    </header>
+    <aside className="portal-sidebar" aria-label="Navegação principal">
+      <button type="button" className={region === "Todos" && !search ? "active" : ""} onClick={() => openRegion("Todos")}><span>⌂</span><b>Início</b></button>
+      {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => <button type="button" className={region === item ? "active" : ""} onClick={() => openRegion(item)} key={item} title={item}><span>{regionModules[item]?.icon}</span><b>{item}</b></button>)}
+      <button type="button" onClick={() => setGuideOpen(true)}><span>?</span><b>Guia</b></button>
+      <button type="button" className={draftOpen ? "active" : ""} onClick={() => setDraftOpen((current) => !current)}><span>✎</span><b>Rascunho</b></button>
+    </aside>
+    <section className="portal-main">
+      {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
+      <section className="portal-hero">
+        <div><p className="eyebrow">218 FICHAS + CONTEXTO THRALL + UNIRÁDIO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={() => setGuideOpen(true)}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
+        <div className="hero-summary"><span><b>{references.length}</b> fichas completas</span><span><b>{regionOrder.length}</b> áreas de estudo</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
+      </section>
+
+      {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
+
+      {search ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">RESULTADOS DA BUSCA</p><h2>{visible.length} fichas encontradas</h2></div><button type="button" onClick={() => setSearch("")}>Limpar busca ×</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
+      : region !== "Todos" ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">MÓDULO DE ESTUDO</p><h2>{region}</h2><p>{regionModules[region]?.description}</p></div><button type="button" onClick={() => openRegion("Todos")}>← Todos os módulos</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
+      : <section className="module-catalog">
+        <div className="catalog-heading"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2>Estude por região</h2></div><p>Todos os modelos permanecem em ordem alfabética dentro de cada módulo.</p></div>
+        {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => {
+          const moduleItems = references.filter((reference) => reference.region === item).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" })).slice(0, 4);
+          return <section className="module-row" key={item}><div className="module-row-head"><div className={`module-icon tone-${regionModules[item]?.tone}`}><span>{regionModules[item]?.icon}</span></div><div><h3>{item}</h3><p>{regionModules[item]?.description}</p></div><button type="button" onClick={() => openRegion(item)}>Ver todas ({references.filter((reference) => reference.region === item).length}) →</button></div><div className="course-card-row">{moduleItems.map(renderLearningCard)}</div></section>;
+        })}
+      </section>}
     </section>
   </main>;
 }
