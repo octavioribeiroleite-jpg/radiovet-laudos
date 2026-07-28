@@ -21,17 +21,18 @@ test("server-renders the RadioVet library", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>RadioVet \| Auxiliador de laudos radiográficos<\/title>/i);
-  assert.match(html, /218 FICHAS \+ CONTEXTO THRALL/);
+  assert.match(html, /218 FICHAS \+ GUIA DE INTERPRETAÇÃO/);
   assert.match(html, /Abrir guia de interpretação/);
   assert.match(html, /class="portal-sidebar"/);
   assert.match(html, /Estude por região/);
   assert.match(html, /class="course-card-row"/);
   assert.match(html, /Abrir conteúdo/);
+  assert.doesNotMatch(html, /CÃO ·|GATO ·|CONTEXTO THRALL/);
   assert.match(html, /Abscesso Periapical/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
 });
 
-test("keeps the report model unified and the Thrall context available", async () => {
+test("keeps the report model unified and the study context available", async () => {
   const [page, context] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/thrall-context.ts", import.meta.url), "utf8"),
@@ -43,7 +44,7 @@ test("keeps the report model unified and the Thrall context available", async ()
   assert.doesNotMatch(page, /value=\{description\}|value=\{impression\}|value=\{comment\}/);
   assert.match(page, /getThrallContext/);
   assert.match(page, /thrallStudyGuides/);
-  assert.match(page, /THRALL \+ UNIRÁDIO/);
+  assert.match(page, /SÍNTESE APLICADA RADIOVET/);
   assert.match(page, /className="disclosure-button"/);
   assert.match(page, /aria-expanded=\{/);
   assert.match(page, /role="button" tabIndex=\{0\}/);
