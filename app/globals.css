@@ -121,3 +121,10 @@ body>main:not(.portal)>header{position:sticky;top:0;z-index:30}
   .module-row-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
   .course-card-row .course-style-card{flex-basis:79vw}
 }
+
+/* Cabeçalhos das seções sem o antigo marcador decorativo. */
+.module-row-head{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:600px){
+  .module-row-head{grid-template-columns:1fr}
+  .module-row-actions{grid-column:1}
+}
