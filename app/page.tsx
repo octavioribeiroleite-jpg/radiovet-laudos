@@ -241,16 +241,16 @@ const references: Reference[] = [
 ];
 
 const regionOrder = ["Crânio", "Cervical", "Coluna", "Membros", "Coxal", "Tórax", "Abdômen", "Gestacional", "Outros"];
-const regionModules: Record<string, { icon: string; description: string; tone: string }> = {
-  "Crânio": { icon: "CR", description: "Calota, cavidades nasais, bulas, dentes e articulações.", tone: "cranio" },
-  "Cervical": { icon: "CV", description: "Faringe, laringe, traqueia e estruturas cervicais.", tone: "cervical" },
-  "Coluna": { icon: "CO", description: "Alinhamento, discos, vértebras e alterações degenerativas.", tone: "coluna" },
-  "Membros": { icon: "MB", description: "Fraturas, lesões ósseas e doenças articulares.", tone: "membros" },
-  "Coxal": { icon: "CX", description: "Pelve, articulações coxofemorais e sacroilíacas.", tone: "coxal" },
-  "Tórax": { icon: "TX", description: "Pulmões, coração, pleura, mediastino e vias aéreas.", tone: "torax" },
-  "Abdômen": { icon: "AB", description: "Órgãos, trato gastrointestinal e sistema urinário.", tone: "abdomen" },
-  "Gestacional": { icon: "GE", description: "Avaliação gestacional, fetos e relação fetopélvica.", tone: "gestacional" },
-  "Outros": { icon: "OT", description: "Achados diversos, artefatos e materiais radiopacos.", tone: "outros" },
+const regionModules: Record<string, { icon: string; description: string; tone: string; cover: string; species: string }> = {
+  "Crânio": { icon: "CR", description: "Calota, cavidades nasais, bulas, dentes e articulações.", tone: "cranio", cover: "/region-covers/cranio.jpg", species: "Cão" },
+  "Cervical": { icon: "CV", description: "Faringe, laringe, traqueia e estruturas cervicais.", tone: "cervical", cover: "/region-covers/cervical.jpg", species: "Gato" },
+  "Coluna": { icon: "CO", description: "Alinhamento, discos, vértebras e alterações degenerativas.", tone: "coluna", cover: "/region-covers/coluna.jpg", species: "Cão" },
+  "Membros": { icon: "MB", description: "Fraturas, lesões ósseas e doenças articulares.", tone: "membros", cover: "/region-covers/membros.jpg", species: "Gato" },
+  "Coxal": { icon: "CX", description: "Pelve, articulações coxofemorais e sacroilíacas.", tone: "coxal", cover: "/region-covers/coxal.jpg", species: "Cão" },
+  "Tórax": { icon: "TX", description: "Pulmões, coração, pleura, mediastino e vias aéreas.", tone: "torax", cover: "/region-covers/torax.jpg", species: "Gato" },
+  "Abdômen": { icon: "AB", description: "Órgãos, trato gastrointestinal e sistema urinário.", tone: "abdomen", cover: "/region-covers/abdomen.jpg", species: "Cão" },
+  "Gestacional": { icon: "GE", description: "Avaliação gestacional, fetos e relação fetopélvica.", tone: "gestacional", cover: "/region-covers/gestacional.jpg", species: "Gato" },
+  "Outros": { icon: "OT", description: "Achados diversos, artefatos e materiais radiopacos.", tone: "outros", cover: "/region-covers/outros.jpg", species: "Cão e gato" },
 };
 
 export default function Home() {
@@ -313,8 +313,8 @@ COMENTÁRIOS
   };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
-      {item.visual ? <img src={item.visual.src} alt="" /> : <span>{item.region}</span>}
-      <b>{item.kind === "pre-laudo" ? "MODELO PRONTO" : item.region.toUpperCase()}</b>
+      <img src={regionModules[item.region]?.cover} alt={`Radiografia ilustrativa da região ${item.region.toLowerCase()} em ${regionModules[item.region]?.species.toLowerCase()}`} />
+      <b>{item.kind === "pre-laudo" ? "MODELO PRONTO" : `${regionModules[item.region]?.species.toUpperCase()} · ${item.region.toUpperCase()}`}</b>
     </div>
     <div className="course-card-body">
       <div className="card-meta"><span>{item.kind === "pre-laudo" ? "PRÉ-LAUDO" : "FICHA DE ESTUDO"}</span><small>{getThrallContext(item.title, item.region).chapter}</small></div>
@@ -376,10 +376,10 @@ COMENTÁRIOS
     </aside>
     <section className="portal-main">
       {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
-      <section className="portal-hero">
+      {region === "Todos" && !search && <section className="portal-hero">
         <div><p className="eyebrow">218 FICHAS + CONTEXTO THRALL + UNIRÁDIO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={() => setGuideOpen(true)}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
         <div className="hero-summary"><span><b>{references.length}</b> fichas completas</span><span><b>{regionOrder.length}</b> áreas de estudo</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
-      </section>
+      </section>}
 
       {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
 
