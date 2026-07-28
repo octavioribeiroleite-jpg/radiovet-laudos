@@ -270,12 +270,13 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem("radiovet-drafts");
+      const stored = window.localStorage.getItem("atlasrad-drafts") || window.localStorage.getItem("radiovet-drafts");
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) setDrafts(parsed.filter((draft) => draft?.id && draft?.fullText));
       }
     } catch {
+      window.localStorage.removeItem("atlasrad-drafts");
       window.localStorage.removeItem("radiovet-drafts");
     } finally {
       setDraftsLoaded(true);
@@ -283,7 +284,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (draftsLoaded) window.localStorage.setItem("radiovet-drafts", JSON.stringify(drafts));
+    if (draftsLoaded) window.localStorage.setItem("atlasrad-drafts", JSON.stringify(drafts));
   }, [drafts, draftsLoaded]);
 
   const visible = useMemo(() => references.filter((item) => {
@@ -327,7 +328,7 @@ COMENTÁRIOS
     if (!active || !fullText.trim()) return;
     const draft = { id: active.id, title: active.title, region: active.region, fullText: fullText.trim() };
     const nextDrafts = drafts.some((item) => item.id === draft.id) ? drafts.map((item) => item.id === draft.id ? draft : item) : [...drafts, draft];
-    window.localStorage.setItem("radiovet-drafts", JSON.stringify(nextDrafts));
+    window.localStorage.setItem("atlasrad-drafts", JSON.stringify(nextDrafts));
     setDrafts(nextDrafts);
     setActive(null);
     setSaved(true);
@@ -335,8 +336,8 @@ COMENTÁRIOS
   const copy = async () => { await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
 
   if (guideOpen) return <main className="thrall-guide-page">
-    <header><div className="brand"><span className="brand-mark">R</span><span>RADIO<span>VET</span></span></div><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={() => setGuideOpen(false)}>← Voltar à biblioteca</button></header>
-    <section className="guide-hero"><p className="eyebrow">SÍNTESE APLICADA RADIOVET</p><h1>Entenda o sinal antes de concluir.</h1><p>Um roteiro prático para transformar a observação radiográfica em descrição, impressão e recomendação, reunindo técnica, trauma, ortopedia e raciocínio diferencial.</p><div className="guide-stats"><span><b>{references.length}</b> fichas relacionadas</span><span><b>{thrallStudyGuides.length}</b> módulos de leitura</span><span><b>1</b> biblioteca integrada</span></div></section>
+    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={() => setGuideOpen(false)}>← Voltar à biblioteca</button></header>
+    <section className="guide-hero"><p className="eyebrow">SÍNTESE APLICADA ATLASRAD</p><h1>Entenda o sinal antes de concluir.</h1><p>Um roteiro prático para transformar a observação radiográfica em descrição, impressão e recomendação, reunindo técnica, trauma, ortopedia e raciocínio diferencial.</p><div className="guide-stats"><span><b>{references.length}</b> fichas relacionadas</span><span><b>{thrallStudyGuides.length}</b> módulos de leitura</span><span><b>1</b> biblioteca integrada</span></div></section>
     <section className="guide-shell">
       <aside className="guide-index"><p className="section-label">NESTE GUIA</p>{thrallStudyGuides.map((guide, index) => <a href={`#${guide.id}`} key={guide.id}><span>{String(index + 1).padStart(2, "0")}</span>{guide.title}</a>)}</aside>
       <section className="guide-modules">{thrallStudyGuides.map((guide, index) => { const expanded = openGuideModules.includes(guide.id); return <article className="guide-module" id={guide.id} key={guide.id}><div className="guide-module-head"><span>{String(index + 1).padStart(2, "0")}</span><div><p>{guide.chapters}</p><h2>{guide.title}</h2></div></div><p className="guide-introduction">{guide.introduction}</p><div className="guide-essentials"><p className="section-label">IDEIAS ESSENCIAIS</p><ul>{guide.essentials.map((item) => <li key={item}>{item}</li>)}</ul></div><button className="disclosure-button" type="button" aria-expanded={expanded} aria-controls={`guide-details-${guide.id}`} onClick={() => setOpenGuideModules((current) => expanded ? current.filter((id) => id !== guide.id) : [...current, guide.id])}>{expanded ? "Ocultar passo a passo e armadilhas" : "Ver passo a passo e armadilhas"}<span>{expanded ? "−" : "+"}</span></button>{expanded && <div className="guide-details" id={`guide-details-${guide.id}`}><div><p className="section-label">SEQUÊNCIA DE LEITURA</p><ol>{guide.sequence.map((item) => <li key={item}>{item}</li>)}</ol></div><div><p className="section-label">ARMADILHAS</p><ul>{guide.traps.map((item) => <li key={item}>{item}</li>)}</ul></div></div>}</article>; })}</section>
@@ -344,7 +345,7 @@ COMENTÁRIOS
   </main>;
 
   if (active) return <main className="writing-mode">
-    <header><div className="brand"><span className="brand-mark">R</span><span>RADIO<span>VET</span></span></div><p>Ficha de consulta</p><BookLinks/><button className="back" type="button" onClick={() => setActive(null)}>← Voltar à biblioteca</button></header>
+    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Ficha de consulta</p><BookLinks/><button className="back" type="button" onClick={() => setActive(null)}>← Voltar à biblioteca</button></header>
     <section className="writing-head"><p className="eyebrow">{active.kind === "pre-laudo" ? "MODELO PRONTO" : "ALTERAÇÃO RADIOGRÁFICA"} · {active.region.toUpperCase()}</p><h1>{active.title}</h1><p>Veja como a alteração aparece, consulte uma descrição completa e leve uma impressão diagnóstica direta para o seu rascunho.</p></section>
     <section className="clinical-grid">
       <section className="clinical-reference">
@@ -362,7 +363,7 @@ COMENTÁRIOS
 
   return <main className="portal">
     <header className="portal-header">
-      <div className="brand portal-brand"><span className="brand-mark">R</span><span>RADIO<span>VET</span></span></div>
+      <div className="brand portal-brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div>
       <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }))); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
       <BookLinks/>
       <button className="header-guide-button" type="button" onClick={() => setGuideOpen(true)}>Guia de interpretação</button>

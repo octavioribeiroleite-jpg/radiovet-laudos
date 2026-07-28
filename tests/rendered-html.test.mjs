@@ -14,13 +14,13 @@ async function render() {
   );
 }
 
-test("server-renders the RadioVet library", async () => {
+test("server-renders the AtlasRad library", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>RadioVet \| Auxiliador de laudos radiográficos<\/title>/i);
+  assert.match(html, /<title>AtlasRad \| Auxiliador de laudos radiográficos<\/title>/i);
   assert.match(html, /218 FICHAS \+ GUIA DE INTERPRETAÇÃO/);
   assert.match(html, /Abrir guia de interpretação/);
   assert.match(html, /class="portal-sidebar"/);
@@ -44,7 +44,7 @@ test("keeps the report model unified and the study context available", async () 
   assert.doesNotMatch(page, /value=\{description\}|value=\{impression\}|value=\{comment\}/);
   assert.match(page, /getThrallContext/);
   assert.match(page, /thrallStudyGuides/);
-  assert.match(page, /SÍNTESE APLICADA RADIOVET/);
+  assert.match(page, /SÍNTESE APLICADA ATLASRAD/);
   assert.match(page, /className="disclosure-button"/);
   assert.match(page, /aria-expanded=\{/);
   assert.match(page, /role="button" tabIndex=\{0\}/);
