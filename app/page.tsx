@@ -313,7 +313,7 @@ COMENTÁRIOS
   };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
-      {item.visual ? <img src={item.visual.src} alt="" /> : <span>{regionModules[item.region]?.icon || "RX"}</span>}
+      {item.visual ? <img src={item.visual.src} alt="" /> : <span>{item.region}</span>}
       <b>{item.kind === "pre-laudo" ? "MODELO PRONTO" : item.region.toUpperCase()}</b>
     </div>
     <div className="course-card-body">
@@ -370,7 +370,7 @@ COMENTÁRIOS
     </header>
     <aside className="portal-sidebar" aria-label="Navegação principal">
       <button type="button" className={region === "Todos" && !search ? "active" : ""} onClick={() => openRegion("Todos")}><span>⌂</span><b>Início</b></button>
-      {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => <button type="button" className={region === item ? "active" : ""} onClick={() => openRegion(item)} key={item} title={item}><span>{regionModules[item]?.icon}</span><b>{item}</b></button>)}
+      {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => <button type="button" className={region === item ? "active" : ""} onClick={() => openRegion(item)} key={item} title={item}><b>{item}</b></button>)}
       <button type="button" onClick={() => setGuideOpen(true)}><span>?</span><b>Guia</b></button>
       <button type="button" className={draftOpen ? "active" : ""} onClick={() => setDraftOpen((current) => !current)}><span>✎</span><b>Rascunho</b></button>
     </aside>
@@ -389,7 +389,7 @@ COMENTÁRIOS
         <div className="catalog-heading"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2>Estude por região</h2></div><p>Todos os modelos permanecem em ordem alfabética dentro de cada módulo.</p></div>
         {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => {
           const moduleItems = references.filter((reference) => reference.region === item).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" })).slice(0, 4);
-          return <section className="module-row" key={item}><div className="module-row-head"><div className={`module-icon tone-${regionModules[item]?.tone}`}><span>{regionModules[item]?.icon}</span></div><div><h3>{item}</h3><p>{regionModules[item]?.description}</p></div><button type="button" onClick={() => openRegion(item)}>Ver todas ({references.filter((reference) => reference.region === item).length}) →</button></div><div className="course-card-row">{moduleItems.map(renderLearningCard)}</div></section>;
+          return <section className="module-row" key={item}><div className="module-row-head"><div className={`module-icon tone-${regionModules[item]?.tone}`} aria-hidden="true"><span>•</span></div><div><h3>{item}</h3><p>{regionModules[item]?.description}</p></div><button type="button" onClick={() => openRegion(item)}>Ver todas ({references.filter((reference) => reference.region === item).length}) →</button></div><div className="course-card-row">{moduleItems.map(renderLearningCard)}</div></section>;
         })}
       </section>}
     </section>

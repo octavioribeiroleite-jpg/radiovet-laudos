@@ -41,3 +41,18 @@
 @media(max-width:1250px){.portal-header .book-links{display:none}.course-card-row,.portal-results{grid-template-columns:repeat(3,minmax(0,1fr))}.course-card-row .course-style-card:nth-child(4){display:none}.portal-hero{grid-template-columns:minmax(0,1fr) 230px}}
 @media(max-width:900px){.portal-header{padding:0 16px}.portal-header .portal-brand{min-width:auto}.portal-search{width:auto;flex:1;margin-left:16px}.portal-header .header-guide-button{display:none}.portal-sidebar{position:sticky;top:72px;bottom:auto;width:100%;height:61px;padding:6px 10px;flex-direction:row;overflow-x:auto}.portal-sidebar button{min-width:61px;min-height:49px}.portal-sidebar button b{display:none}.portal-main{margin-left:0}.portal-hero{grid-template-columns:1fr;min-height:0;padding:42px 28px;gap:25px}.hero-summary{grid-template-columns:repeat(3,1fr)}.hero-summary span{padding:12px}.course-card-row,.portal-results{grid-template-columns:repeat(2,minmax(0,1fr))}.course-card-row .course-style-card:nth-child(4){display:flex}.portal-draft .draft-list{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.portal-header{height:auto;min-height:70px;display:grid;grid-template-columns:auto 1fr;padding:9px 12px;gap:7px 12px}.portal-header .portal-search{grid-column:1/-1;grid-row:2;width:100%;height:38px;margin:0}.portal-sidebar{top:111px}.portal-hero{padding:34px 18px}.portal-hero h1{font-size:39px;letter-spacing:-2px}.portal-hero-actions{align-items:stretch;flex-direction:column}.hero-summary{grid-template-columns:1fr 1fr}.hero-summary span:last-child{grid-column:1/-1}.module-catalog,.portal-library,.portal-draft{padding:30px 16px 55px}.catalog-heading,.portal-section-head{display:block}.catalog-heading>p{margin-top:8px}.portal-section-head>button{margin-top:13px}.module-row{margin-bottom:36px}.module-row-head{grid-template-columns:43px 1fr}.module-row-head>button{grid-column:2;text-align:left}.module-icon{width:43px;height:43px}.course-card-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 16px}.course-card-row .course-style-card{min-width:79vw;scroll-snap-align:start}.portal-results{grid-template-columns:1fr}.portal-results .course-style-card{min-height:365px}.portal-draft .draft-list{grid-template-columns:1fr}}
+
+/* Nomes completos na navegação e nas capas */
+@media(min-width:901px){
+  .portal-sidebar{width:112px}
+  .portal-main{margin-left:112px}
+  .portal-sidebar button{min-height:48px;padding:8px 6px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .portal-sidebar button b{font-size:10px;line-height:1.15}
+}
+.course-card-cover>span{position:relative;z-index:1;font-size:22px;font-weight:800;letter-spacing:-.5px;opacity:.96}
+.module-icon span{font-size:24px;line-height:1}
+@media(max-width:900px){
+  .portal-sidebar{height:58px}
+  .portal-sidebar button{min-width:max-content;min-height:46px;padding:8px 14px}
+  .portal-sidebar button b{display:block;font-size:10px}
+}
