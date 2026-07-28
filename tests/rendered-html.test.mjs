@@ -48,6 +48,13 @@ test("keeps the report model unified and the study context available", async () 
   assert.match(page, /className="disclosure-button"/);
   assert.match(page, /aria-expanded=\{/);
   assert.match(page, /role="button" tabIndex=\{0\}/);
+assert.match(page, /aria-label=\{`Avançar cards de \$\{item\}`\}/);
+assert.match(page, /row\.scrollBy/);
+const moduleItemsLine = page
+  .split("\n")
+  .find((line) => line.includes("const moduleItems ="));
+assert.ok(moduleItemsLine);
+assert.doesNotMatch(moduleItemsLine, /\.slice\(/);
   assert.match(page, /event\.key === "Enter" \|\| event\.key === " "/);
   assert.match(page, /aria-label="Livros de consulta"/);
   assert.match(page, /https:\/\/drive\.google\.com\/file\/d\/122caod-x9mungOKW22H1EuQtHo9N50Ws/);

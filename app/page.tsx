@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ebookFindings from "./findings.json";
 import { getThrallContext, thrallStudyGuides } from "./thrall-context";
 
@@ -267,6 +267,7 @@ export default function Home() {
   const [confirmOpen, setConfirmOpen] = useState(true);
   const [pitfallsOpen, setPitfallsOpen] = useState(false);
   const [draftOpen, setDraftOpen] = useState(false);
+  const moduleRows = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
     try {
@@ -311,6 +312,10 @@ COMENTÁRIOS
     setRegion(nextRegion);
     setSearch("");
     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
+  };
+  const scrollModule = (module: string, direction: -1 | 1) => {
+    const row = moduleRows.current[module];
+    if (row) row.scrollBy({ left: direction * Math.max(260, row.clientWidth * 0.82), behavior: "smooth" });
   };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
@@ -388,8 +393,8 @@ COMENTÁRIOS
       : <section className="module-catalog">
         <div className="catalog-heading"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2>Estude por região</h2></div><p>Todos os modelos permanecem em ordem alfabética dentro de cada módulo.</p></div>
         {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => {
-          const moduleItems = references.filter((reference) => reference.region === item).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" })).slice(0, 4);
-          return <section className="module-row" key={item}><div className="module-row-head"><div className={`module-icon tone-${regionModules[item]?.tone}`} aria-hidden="true"><span>•</span></div><div><h3>{item}</h3><p>{regionModules[item]?.description}</p></div><button type="button" onClick={() => openRegion(item)}>Ver todas ({references.filter((reference) => reference.region === item).length}) →</button></div><div className="course-card-row">{moduleItems.map(renderLearningCard)}</div></section>;
+          const moduleItems = references.filter((reference) => reference.region === item).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" }));
+          return <section className="module-row" key={item}><div className="module-row-head"><div className={`module-icon tone-${regionModules[item]?.tone}`} aria-hidden="true"><span>•</span></div><div><h3>{item}</h3><p>{regionModules[item]?.description}</p></div><div className="module-row-actions"><button type="button" className="carousel-arrow" aria-label={`Voltar cards de ${item}`} onClick={() => scrollModule(item, -1)}>←</button><button type="button" className="carousel-arrow" aria-label={`Avançar cards de ${item}`} onClick={() => scrollModule(item, 1)}>→</button><button type="button" className="view-all" onClick={() => openRegion(item)}>Ver todas ({moduleItems.length}) →</button></div></div><div className="course-card-row" ref={(node) => { moduleRows.current[item] = node; }}>{moduleItems.map(renderLearningCard)}</div></section>;
         })}
       </section>}
     </section>

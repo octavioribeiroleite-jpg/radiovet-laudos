@@ -100,3 +100,24 @@ body>main:not(.portal)>header{position:sticky;top:0;z-index:30}
   .course-style-card .card-impression{padding:7px;margin:8px 0}
   .course-style-card .card-open-link{padding-top:7px}
 }
+
+/* Trilhos horizontais completos na página inicial. */
+.module-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.module-row-actions button{font-size:10px;font-weight:800}
+.carousel-arrow{width:31px;height:31px;padding:0;border:1px solid #c7d5ce;border-radius:50%;background:#fff;color:#315e52}
+.carousel-arrow:hover,.carousel-arrow:focus-visible{border-color:#5e8c7d;background:#e7f0eb;outline:0}
+.view-all{border:0;background:transparent;color:#3d7466;white-space:nowrap}
+.course-card-row{display:flex;gap:13px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 12px}
+.course-card-row::-webkit-scrollbar{display:none}
+.course-card-row .course-style-card{display:flex;flex:0 0 calc((100% - 39px)/4);scroll-snap-align:start}
+@media(max-width:1250px){
+  .course-card-row .course-style-card,.course-card-row .course-style-card:nth-child(4){display:flex;flex-basis:calc((100% - 26px)/3)}
+}
+@media(max-width:900px){
+  .course-card-row .course-style-card{flex-basis:calc((100% - 13px)/2)}
+}
+@media(max-width:600px){
+  .module-row-head{grid-template-columns:43px 1fr}
+  .module-row-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap}
+  .course-card-row .course-style-card{flex-basis:79vw}
+}
