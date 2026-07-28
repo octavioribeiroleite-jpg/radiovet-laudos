@@ -309,7 +309,7 @@ COMENTÁRIOS
   const openRegion = (nextRegion: string) => {
     setRegion(nextRegion);
     setSearch("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
   };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
@@ -364,7 +364,7 @@ COMENTÁRIOS
   return <main className="portal">
     <header className="portal-header">
       <div className="brand portal-brand"><span className="brand-mark">R</span><span>RADIO<span>VET</span></span></div>
-      <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
+      <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }))); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
       <BookLinks/>
       <button className="header-guide-button" type="button" onClick={() => setGuideOpen(true)}>Guia de interpretação</button>
     </header>
@@ -383,7 +383,7 @@ COMENTÁRIOS
 
       {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
 
-      {search ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">RESULTADOS DA BUSCA</p><h2>{visible.length} fichas encontradas</h2></div><button type="button" onClick={() => setSearch("")}>Limpar busca ×</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
+      {search ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">RESULTADOS DA BUSCA</p><h2>{visible.length} {visible.length === 1 ? "ficha encontrada" : "fichas encontradas"}</h2></div><button type="button" onClick={() => openRegion("Todos")}>Limpar busca ×</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : region !== "Todos" ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">MÓDULO DE ESTUDO</p><h2>{region}</h2><p>{regionModules[region]?.description}</p></div><button type="button" onClick={() => openRegion("Todos")}>← Todos os módulos</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : <section className="module-catalog">
         <div className="catalog-heading"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2>Estude por região</h2></div><p>Todos os modelos permanecem em ordem alfabética dentro de cada módulo.</p></div>

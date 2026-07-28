@@ -74,3 +74,29 @@
   .course-card-cover{height:170px}
 }
 body>main:not(.portal)>header{position:sticky;top:0;z-index:30}
+
+/* Densidade confortável para notebooks e monitores do Mac. */
+@media(min-width:601px){
+  .portal-hero{min-height:300px;padding:38px clamp(28px,4vw,58px);gap:34px}
+  .portal-hero h1{font-size:clamp(34px,3.7vw,54px);letter-spacing:-2.4px}
+  .portal-hero>div:first-child>p:last-of-type{font-size:12px;margin-top:13px}
+  .portal-hero-actions{margin-top:17px}
+  .hero-summary{gap:7px}
+  .hero-summary span{padding:13px 15px}
+  .hero-summary b{font-size:21px}
+  .module-catalog,.portal-library,.portal-draft{padding:30px clamp(22px,3.2vw,46px) 54px}
+  .catalog-heading,.portal-section-head{margin-bottom:20px}
+  .catalog-heading h2,.portal-section-head h2{font-size:26px}
+  .module-row{margin-bottom:32px}
+  .module-row-head{grid-template-columns:42px minmax(0,1fr) auto;margin-bottom:12px}
+  .module-icon{width:42px;height:42px}
+  .module-row-head h3{font-size:18px}
+  .course-card-row,.portal-results{gap:13px}
+  .course-style-card{min-height:346px}
+  .course-card-cover{height:116px}
+  .course-card-body{padding:12px 13px 13px}
+  .course-style-card h3{font-size:13px;margin:7px 0 5px}
+  .course-style-card p{font-size:9px;line-height:1.45}
+  .course-style-card .card-impression{padding:7px;margin:8px 0}
+  .course-style-card .card-open-link{padding-top:7px}
+}
