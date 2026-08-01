@@ -128,15 +128,24 @@ function completeDescription(item: Reference) {
   return [`- ${main}.`, ...normalLines, "- Demais estruturas passíveis de avaliação sem alterações radiográficas dignas de nota."].join("\n");
 }
 
+function formatReportText(text: string) {
+  return text
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim().length > 0)
+    .join("\n\n");
+}
+
 function fullModelText(item: Reference) {
-  return `RELATÓRIO RADIOGRÁFICO
+  return formatReportText(`RELATÓRIO RADIOGRÁFICO
 ${completeDescription(item)}
 
 IMPRESSÕES DIAGNÓSTICAS
 - ${item.impression}
 
 COMENTÁRIOS
-- ${recommendedComment(item)}`;
+- ${recommendedComment(item)}`);
 }
 
 const clinicalDetails: Record<string, Partial<Reference>> = {
@@ -292,21 +301,21 @@ export default function Home() {
     const text = `${item.title} ${item.region} ${item.model}`.toLowerCase();
     return (region === "Todos" || item.region === region) && text.includes(search.toLowerCase());
   }).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" })), [region, search]);
-  const output = drafts.length ? drafts.map((draft) => draft.fullText.trim()).join("\n\n") : `RELATÓRIO RADIOGRÁFICO
+  const output = drafts.length ? drafts.map((draft) => formatReportText(draft.fullText)).join("\n\n") : formatReportText(`RELATÓRIO RADIOGRÁFICO
 - [Adicione um modelo da biblioteca]
 
 IMPRESSÕES DIAGNÓSTICAS
 - [Impressão diagnóstica]
 
 COMENTÁRIOS
-- [Comentário]`;
+- [Comentário]`);
   const activeContext = active ? getThrallContext(active.title, active.region) : null;
   const openWriter = (item: Reference) => {
     const existing = drafts.find((draft) => draft.id === item.id);
     setSaved(false);
     setConfirmOpen(true);
     setPitfallsOpen(false);
-    setActive(item); setFullText(existing?.fullText ?? fullModelText(item));
+    setActive(item); setFullText(existing ? formatReportText(existing.fullText) : fullModelText(item));
   };
   const openRegion = (nextRegion: string) => {
     setRegion(nextRegion);
@@ -331,14 +340,14 @@ COMENTÁRIOS
   </article>;
   const saveDraft = () => {
     if (!active || !fullText.trim()) return;
-    const draft = { id: active.id, title: active.title, region: active.region, fullText: fullText.trim() };
+    const draft = { id: active.id, title: active.title, region: active.region, fullText: formatReportText(fullText) };
     const nextDrafts = drafts.some((item) => item.id === draft.id) ? drafts.map((item) => item.id === draft.id ? draft : item) : [...drafts, draft];
     window.localStorage.setItem("atlasrad-drafts", JSON.stringify(nextDrafts));
     setDrafts(nextDrafts);
     setActive(null);
     setSaved(true);
   };
-  const copy = async () => { await navigator.clipboard.writeText(output); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
+  const copy = async () => { await navigator.clipboard.writeText(formatReportText(output)); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
 
   if (guideOpen) return <main className="thrall-guide-page">
     <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={() => setGuideOpen(false)}>← Voltar à biblioteca</button></header>

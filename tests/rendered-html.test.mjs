@@ -39,6 +39,9 @@ test("keeps the report model unified and the study context available", async () 
   ]);
 
   assert.match(page, /className="full-model-editor"/);
+  assert.match(page, /function formatReportText/);
+  assert.match(page, /\.join\("\\n\\n"\)/);
+  assert.match(page, /navigator\.clipboard\.writeText\(formatReportText\(output\)\)/);
   assert.match(page, /title\.localeCompare\(second\.title, "pt-BR", \{ sensitivity: "base" \}\)/);
   assert.match(page, /Relatório, impressões e comentários/);
   assert.doesNotMatch(page, /value=\{description\}|value=\{impression\}|value=\{comment\}/);
