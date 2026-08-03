@@ -279,23 +279,32 @@ export default function Home() {
   const moduleRows = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem("atlasrad-drafts") || window.localStorage.getItem("radiovet-drafts");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) setDrafts(parsed.filter((draft) => draft?.id && draft?.fullText));
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = window.localStorage.getItem("atlasrad-drafts") || window.localStorage.getItem("radiovet-drafts");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) setDrafts(parsed.filter((draft) => draft?.id && draft?.fullText));
+        }
+      } catch {
+        window.localStorage.removeItem("atlasrad-drafts");
+        window.localStorage.removeItem("radiovet-drafts");
+      } finally {
+        setDraftsLoaded(true);
       }
-    } catch {
-      window.localStorage.removeItem("atlasrad-drafts");
-      window.localStorage.removeItem("radiovet-drafts");
-    } finally {
-      setDraftsLoaded(true);
-    }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     if (draftsLoaded) window.localStorage.setItem("atlasrad-drafts", JSON.stringify(drafts));
   }, [drafts, draftsLoaded]);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
 
   const visible = useMemo(() => references.filter((item) => {
     const text = `${item.title} ${item.region} ${item.model}`.toLowerCase();
@@ -310,17 +319,24 @@ IMPRESSÕES DIAGNÓSTICAS
 COMENTÁRIOS
 - [Comentário]`);
   const activeContext = active ? getThrallContext(active.title, active.region) : null;
+  const scrollToTop = () => requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
+  const openGuide = () => {
+    setGuideOpen(true);
+    scrollToTop();
+  };
   const openWriter = (item: Reference) => {
     const existing = drafts.find((draft) => draft.id === item.id);
     setSaved(false);
     setConfirmOpen(true);
     setPitfallsOpen(false);
-    setActive(item); setFullText(existing ? formatReportText(existing.fullText) : fullModelText(item));
+    setActive(item);
+    setFullText(existing ? formatReportText(existing.fullText) : fullModelText(item));
+    scrollToTop();
   };
   const openRegion = (nextRegion: string) => {
     setRegion(nextRegion);
     setSearch("");
-    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
+    scrollToTop();
   };
   const scrollModule = (module: string, direction: -1 | 1) => {
     const row = moduleRows.current[module];
@@ -328,7 +344,7 @@ COMENTÁRIOS
   };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
-      <img src={regionModules[item.region]?.cover} alt={`Radiografia ilustrativa da região ${item.region.toLowerCase()}`} />
+      <img src={regionModules[item.region]?.cover} alt={`Radiografia ilustrativa da região ${item.region.toLowerCase()}`} loading="lazy" decoding="async" />
     </div>
     <div className="course-card-body">
       <div className="card-meta"><span>{item.kind === "pre-laudo" ? "PRÉ-LAUDO" : "FICHA DE ESTUDO"}</span><small>{getThrallContext(item.title, item.region).chapter}</small></div>
@@ -367,7 +383,7 @@ COMENTÁRIOS
           <div className="ready-block"><p className="section-label">MODELO COMPLETO</p><p>{fullModelText(active)}</p></div>
         </article>
         <article className="recognition-card"><p className="section-label">COMO ESSA ALTERAÇÃO APARECE</p><h2>O que procurar na imagem</h2><ul>{active.appearance.map((item) => <li key={item}>{item}</li>)}</ul></article>
-        {active.visual && <figure className="visual-reference"><img src={active.visual.src} alt={active.visual.alt} /><figcaption><b>{active.visual.caption}</b></figcaption></figure>}
+        {active.visual && <figure className="visual-reference"><img src={active.visual.src} alt={active.visual.alt} loading="lazy" decoding="async" /><figcaption><b>{active.visual.caption}</b></figcaption></figure>}
         {activeContext && <article className="thrall-context-card"><div className="thrall-context-head"><div><p className="section-label">CONTEXTO DE ESTUDO</p><h2>{activeContext.chapterTitle}</h2></div><span>{activeContext.chapter}</span></div><p className="thrall-summary">{activeContext.summary}</p><div className="thrall-explain"><div><p className="section-label">POR QUE APARECE ASSIM</p><p>{activeContext.mechanism}</p></div><div><p className="section-label">QUANDO OUTRO EXAME AJUDA</p><p>{activeContext.nextStep}</p></div></div><button className="disclosure-button" type="button" aria-expanded={confirmOpen} aria-controls="context-confirm-list" onClick={() => setConfirmOpen((current) => !current)}>O que confirmar antes de concluir<span>{confirmOpen ? "−" : "+"}</span></button>{confirmOpen && <ul className="context-disclosure-panel" id="context-confirm-list">{activeContext.confirm.map((item) => <li key={item}>{item}</li>)}</ul>}<button className="disclosure-button" type="button" aria-expanded={pitfallsOpen} aria-controls="context-pitfalls-list" onClick={() => setPitfallsOpen((current) => !current)}>Armadilhas e limitações<span>{pitfallsOpen ? "−" : "+"}</span></button>{pitfallsOpen && <ul className="context-disclosure-panel" id="context-pitfalls-list">{activeContext.pitfalls.map((item) => <li key={item}>{item}</li>)}</ul>}</article>}
         <article className="consult-card"><div><p className="section-label">ROTEIRO DE LEITURA</p><ul>{active.readingGuide.map((item) => <li key={item}>{item}</li>)}</ul></div><div><p className="section-label">DIFERENCIAIS E CUIDADOS</p><ul>{active.differentials.length ? active.differentials.map((item) => <li key={item}>{item}</li>) : <li>Não se aplica ao modelo de normalidade.</li>}</ul></div></article>
       </section>
@@ -380,24 +396,24 @@ COMENTÁRIOS
       <div className="brand portal-brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div>
       <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }))); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
       <BookLinks/>
-      <button className="header-guide-button" type="button" onClick={() => setGuideOpen(true)}>Guia de interpretação</button>
+      <button className="header-guide-button" type="button" onClick={openGuide}>Guia de interpretação</button>
     </header>
     <aside className="portal-sidebar" aria-label="Navegação principal">
       <button type="button" className={region === "Todos" && !search ? "active" : ""} onClick={() => openRegion("Todos")}><span>⌂</span><b>Início</b></button>
       {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => <button type="button" className={region === item ? "active" : ""} onClick={() => openRegion(item)} key={item} title={item}><b>{item}</b></button>)}
-      <button type="button" onClick={() => setGuideOpen(true)}><span>?</span><b>Guia</b></button>
+      <button type="button" onClick={openGuide}><span>?</span><b>Guia</b></button>
       <button type="button" className={draftOpen ? "active" : ""} onClick={() => setDraftOpen((current) => !current)}><span>✎</span><b>Rascunho</b></button>
     </aside>
     <section className="portal-main">
       {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
       {region === "Todos" && !search && <section className="portal-hero">
-        <div><p className="eyebrow">218 FICHAS + GUIA DE INTERPRETAÇÃO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={() => setGuideOpen(true)}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
+        <div><p className="eyebrow">218 FICHAS + GUIA DE INTERPRETAÇÃO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={openGuide}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
         <div className="hero-summary"><span><b>{references.length}</b> fichas completas</span><span><b>{regionOrder.length}</b> áreas de estudo</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
       </section>}
 
-      {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
+      {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy} disabled={!drafts.length}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
 
-      {search ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">RESULTADOS DA BUSCA</p><h2>{visible.length} {visible.length === 1 ? "ficha encontrada" : "fichas encontradas"}</h2></div><button type="button" onClick={() => openRegion("Todos")}>Limpar busca ×</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
+      {search ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">RESULTADOS DA BUSCA</p><h2>{visible.length} {visible.length === 1 ? "ficha encontrada" : "fichas encontradas"}</h2></div><button type="button" onClick={() => openRegion("Todos")}>Limpar busca ×</button></div>{visible.length ? <div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div> : <div className="search-empty" role="status"><b>Nenhum modelo encontrado.</b><p>Tente outra alteração, estrutura ou região anatômica.</p></div>}</section>
       : region !== "Todos" ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">MÓDULO DE ESTUDO</p><h2>{region}</h2><p>{regionModules[region]?.description}</p></div><button type="button" onClick={() => openRegion("Todos")}>← Todos os módulos</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : <section className="module-catalog">
         <div className="catalog-heading"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2>Estude por região</h2></div><p>Todos os modelos permanecem em ordem alfabética dentro de cada módulo.</p></div>

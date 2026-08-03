@@ -147,3 +147,114 @@ body>main:not(.portal)>header{position:sticky;top:0;z-index:30}
   .portal-header .portal-search{height:34px}
   .portal-sidebar{top:80px}
 }
+
+/* Fundação visual consolidada após auditoria de responsividade. */
+:root{
+  --focus:#8fc7b4;
+  --shadow-soft:0 8px 24px rgba(25,48,51,.09);
+  --radius-sm:8px;
+  --radius-md:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,Helvetica,sans-serif;text-rendering:optimizeLegibility}
+button,a,input,textarea{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.primary,.secondary,.hero-secondary,.intro-guide-button,.header-guide-button,.back{min-height:40px;border-radius:var(--radius-sm)}
+.save-notice{top:76px;border-radius:var(--radius-sm);box-shadow:var(--shadow-soft)}
+
+/* Navegação e cabeçalhos. */
+.portal-search input{font-size:14px}
+.portal-sidebar button{min-height:44px}
+.portal-sidebar button:focus-visible{outline:3px solid #efb19f;outline-offset:-2px}
+.writing-head h1,.guide-hero h1{overflow-wrap:anywhere}
+.writing-head h1{font-size:clamp(36px,3.8vw,52px);letter-spacing:-2px}
+.writing-head>p:last-child{font-size:13px}
+body>main:not(.portal)>header{min-height:64px;height:auto}
+.guide-module{scroll-margin-top:84px}
+
+/* Cards e conteúdo com leitura confortável em todas as larguras. */
+.course-style-card{min-height:372px;border-radius:var(--radius-md);box-shadow:var(--shadow-soft)}
+.course-card-cover{height:132px}
+.course-card-body{padding:14px 15px 15px}
+.course-style-card h3{font-size:15px;line-height:1.35;margin:8px 0 6px}
+.course-style-card p{font-size:11px;line-height:1.55}
+.course-style-card .card-meta span,.course-style-card .card-meta small{font-size:9.5px}
+.course-style-card .card-impression{padding:9px;margin:10px 0}
+.course-style-card .card-impression span{font-size:10.5px;line-height:1.5}
+.card-open-link{min-height:34px;font-size:11px}
+.carousel-arrow{width:40px;height:40px}
+.view-all{min-height:40px;padding:0 8px}
+.module-row-head p,.catalog-heading>p,.portal-section-head>div>p:last-child{font-size:11px;line-height:1.55}
+
+/* Ficha, editor e guia. */
+.ready-block>p:last-child{font-size:14px;line-height:1.78}
+.recognition-card ul,.consult-card ul,.context-disclosure-panel,.guide-essentials ul,.guide-details ol,.guide-details ul{font-size:12px;line-height:1.75}
+.thrall-explain p:last-child{font-size:12px}
+.clinical-editor .full-model-editor,.clinical-editor label:first-of-type .full-model-editor{min-height:620px;max-height:72vh;font-size:14px;line-height:1.72;padding:14px}
+.editor-card label{font-size:12px}
+.editor-help{font-size:12px}
+.writing-actions button,.draft-actions button{min-height:42px;font-size:11px}
+.guide-index a{font-size:11px}
+.guide-introduction{font-size:14px}
+.guide-module{border-radius:var(--radius-sm);box-shadow:0 2px 12px rgba(25,48,51,.05)}
+.search-empty{display:grid;gap:6px;place-items:center;min-height:220px;padding:32px;border:1px dashed #b8c9c1;border-radius:var(--radius-md);background:#fff;color:#526a64;text-align:center}
+.search-empty b{font-size:18px;color:var(--ink)}
+.search-empty p{margin:0;font-size:13px;line-height:1.55}
+
+@media(max-width:1100px){
+  .portal-sidebar{height:52px;padding:4px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.42) transparent;overscroll-behavior-x:contain}
+  .portal-sidebar button{min-height:42px;padding:7px 13px}
+  .portal-main{padding-top:52px}
+  .course-style-card{min-height:380px}
+}
+
+@media(max-width:900px){
+  .course-style-card p{font-size:11.5px}
+  .course-style-card .card-impression span{font-size:11px}
+  .portal-hero h1{font-size:clamp(34px,5vw,42px)}
+  .guide-index{scrollbar-width:thin;scrollbar-color:#9bb7ad transparent}
+}
+
+@media(max-width:600px){
+  .portal-header .portal-search{height:38px}
+  .portal-search input{font-size:16px}
+  .portal-sidebar{height:52px}
+  .portal-main{padding-top:52px}
+  .portal-hero{padding:31px 18px 34px}
+  .portal-hero h1{font-size:36px;line-height:1.02;letter-spacing:-1.8px}
+  .portal-hero>div:first-child>p:last-of-type{font-size:13px;line-height:1.65}
+  .hero-summary span{min-height:76px}
+  .module-catalog,.portal-library,.portal-draft{padding-inline:16px}
+  .module-row-head{gap:10px}
+  .module-row-actions{gap:8px}
+  .course-card-row{padding-bottom:18px;scrollbar-width:thin;scrollbar-color:#9bb7ad transparent}
+  .course-card-row .course-style-card{flex-basis:84vw;min-height:398px}
+  .course-card-cover{height:156px}
+  .course-style-card h3{font-size:16px}
+  .course-style-card p{font-size:12px}
+  .course-style-card .card-impression span{font-size:11.5px}
+  .catalog-heading h2,.portal-section-head h2{font-size:27px}
+  .writing-head{padding:30px 18px 26px}
+  .writing-head h1{font-size:34px;letter-spacing:-1.5px}
+  .writing-head>p:last-child{font-size:13px}
+  .clinical-grid{padding:14px 14px 44px}
+  .ready-block,.recognition-card,.consult-card,.thrall-context-card,.editor-card{padding:18px}
+  .ready-block>p:last-child{font-size:14px;line-height:1.75}
+  .clinical-editor .full-model-editor,.clinical-editor label:first-of-type .full-model-editor{min-height:520px;max-height:68vh;font-size:16px;line-height:1.65;padding:13px}
+  .writing-actions{flex-direction:column-reverse}
+  .writing-actions button{width:100%}
+  .guide-hero{padding:31px 18px}
+  .guide-hero h1{font-size:36px;line-height:1.04}
+  .guide-hero>p:nth-of-type(2){font-size:13px}
+  .guide-shell{padding:14px}
+  .guide-module{padding:18px}
+  .guide-module h2{font-size:22px}
+  .guide-introduction{font-size:13px}
+  .guide-essentials ul,.guide-details ol,.guide-details ul{font-size:12px}
+  .book-links a{min-height:40px}
+}
+
+@media(max-width:380px){
+  .portal-hero h1,.guide-hero h1{font-size:34px}
+  .course-card-row .course-style-card{flex-basis:86vw}
+  .carousel-arrow{width:38px;height:38px}
+}

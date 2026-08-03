@@ -42,6 +42,11 @@ test("keeps the report model unified and the study context available", async () 
   assert.match(page, /function formatReportText/);
   assert.match(page, /\.join\("\\n\\n"\)/);
   assert.match(page, /navigator\.clipboard\.writeText\(formatReportText\(output\)\)/);
+  assert.match(page, /const scrollToTop = \(\)/);
+  assert.match(page, /setFullText\(existing \? formatReportText\(existing\.fullText\) : fullModelText\(item\)\);\s*scrollToTop\(\);/);
+  assert.match(page, /window\.setTimeout\(\(\) => setSaved\(false\), 2600\)/);
+  assert.match(page, /className="search-empty" role="status"/);
+  assert.match(page, /onClick=\{copy\} disabled=\{!drafts\.length\}/);
   assert.match(page, /title\.localeCompare\(second\.title, "pt-BR", \{ sensitivity: "base" \}\)/);
   assert.match(page, /Relatório, impressões e comentários/);
   assert.doesNotMatch(page, /value=\{description\}|value=\{impression\}|value=\{comment\}/);
