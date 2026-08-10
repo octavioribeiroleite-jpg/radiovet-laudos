@@ -23,14 +23,18 @@ test("server-renders the AtlasRad library", async () => {
   assert.match(html, /<title>AtlasRad \| Biblioteca de radiologia veterinária<\/title>/i);
   assert.match(html, /Biblioteca de radiologia veterinária/);
   assert.match(html, /class="brand atlasrad-brand"/);
-  assert.match(html, /223(?:<!-- -->)? FICHAS \+ GUIA DE INTERPRETAÇÃO/);
-  assert.match(html, /Abrir guia de interpretação/);
-  assert.match(html, /class="portal-sidebar"/);
+  assert.match(html, /BIBLIOTECA DE RADIOLOGIA VETERINÁRIA/);
+  assert.match(html, /class="hero-search"/);
+  assert.match(html, /class="region-card-row"/);
+  assert.match(html, /Abrir Tórax: 60 fichas/);
+  assert.match(html, /Comece por aqui/);
+  assert.match(html, /Materiais/);
+  assert.doesNotMatch(html, /class="portal-sidebar"/);
   assert.match(html, /Estude por região/);
-  assert.match(html, /class="course-card-row"/);
+  assert.match(html, /class="reference-grid continue-grid"/);
   assert.match(html, /Abrir conteúdo/);
   assert.doesNotMatch(html, /CÃO ·|GATO ·|CONTEXTO THRALL/);
-  assert.match(html, /Abscesso Periapical/);
+  assert.match(html, /Pré-laudo Crânio/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
 });
 
@@ -61,13 +65,14 @@ test("keeps the report model unified and the study context available", async () 
   assert.match(page, /className="disclosure-button"/);
   assert.match(page, /aria-expanded=\{/);
   assert.match(page, /role="button" tabIndex=\{0\}/);
-assert.match(page, /aria-label=\{`Avançar cards de \$\{item\}`\}/);
-assert.match(page, /row\.scrollBy/);
-const moduleItemsLine = page
-  .split("\n")
-  .find((line) => line.includes("const moduleItems ="));
-assert.ok(moduleItemsLine);
-assert.doesNotMatch(moduleItemsLine, /\.slice\(/);
+  assert.match(page, /aria-label="Avançar regiões"/);
+  assert.match(page, /regionCarousel\.current/);
+  assert.match(page, /row\.scrollBy/);
+  assert.match(page, /atlasrad-recent/);
+  assert.match(page, /setRecentIds\(\(current\) => \[item\.id,/);
+  assert.match(page, /\.slice\(0, 8\)/);
+  assert.match(page, /catalog: true/);
+  assert.match(page, /className="region-card"/);
   assert.match(page, /event\.key === "Enter" \|\| event\.key === " "/);
   assert.match(page, /aria-label="Livros de consulta"/);
   assert.match(page, /https:\/\/drive\.google\.com\/file\/d\/122caod-x9mungOKW22H1EuQtHo9N50Ws/);

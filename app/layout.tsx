@@ -10,11 +10,13 @@ export const metadata: Metadata = {
     description: "Reconheça os sinais radiográficos e consulte modelos completos para adaptar ao seu caso.",
     type: "website",
     locale: "pt_BR",
+    images: [{ url: "/og-atlasrad.jpg", width: 1200, height: 630, alt: "AtlasRad — Biblioteca de radiologia veterinária" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "AtlasRad | Biblioteca de radiologia veterinária",
     description: "Reconheça os sinais radiográficos e consulte modelos completos para adaptar ao seu caso.",
+    images: ["/og-atlasrad.jpg"],
   },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="pt-BR"><body>{children}</body></html>; }

@@ -22,7 +22,7 @@ type Reference = {
 };
 type Draft = { id: string; title: string; region: string; fullText: string };
 type AtlasRadHistoryState =
-  | { view: "library"; region: string; search: string }
+  | { view: "library"; region: string; search: string; catalog?: boolean }
   | { view: "guide" }
   | { view: "reference"; id: string };
 
@@ -39,9 +39,9 @@ function BookLinks() {
 }
 
 function AtlasRadBrand({ compact = false }: { compact?: boolean }) {
-  return <div className={`brand atlasrad-brand${compact ? " compact" : ""}`} aria-label="AtlasRad — Biblioteca de radiologia veterinária">
+  return <span className={`brand atlasrad-brand${compact ? " compact" : ""}`} aria-label="AtlasRad — Biblioteca de radiologia veterinária">
     <span className="atlasrad-wordmark"><strong>Atlas</strong><strong>Rad</strong></span>
-  </div>;
+  </span>;
 }
 
 const cranioPreLaudo = `- Calota craniana sem alterações radiográficas dignas de nota;\n- Cavidades nasais, seios frontais e osso vômer com adequada visibilização do padrão trabecular de conchas nasais e etmoturbinados;\n- Corpos mandibulares e ramos maxilares sem evidências radiográficas de alterações;\n- Arcos zigomáticos preservados;\n- Articulações temporomandibulares congruentes e coaptadas;\n- Bulas timpânicas e condutos auditivos preservados;\n- Dentes e alvéolos dentários habituais;\n- Demais estruturas passíveis de avaliação sem evidências radiográficas sugestivas de alterações pelas incidências realizadas.`;
@@ -361,15 +361,15 @@ const references: Reference[] = [
 
 const regionOrder = ["Crânio", "Cervical", "Coluna", "Membros", "Coxal", "Tórax", "Abdômen", "Gestacional", "Outros"];
 const regionModules: Record<string, { icon: string; description: string; tone: string; cover: string }> = {
-  "Crânio": { icon: "CR", description: "Calota, cavidades nasais, bulas, dentes e articulações.", tone: "cranio", cover: "/region-covers/cranio.jpg" },
-  "Cervical": { icon: "CV", description: "Faringe, laringe, traqueia e estruturas cervicais.", tone: "cervical", cover: "/region-covers/cervical.jpg" },
-  "Coluna": { icon: "CO", description: "Alinhamento, discos, vértebras e alterações degenerativas.", tone: "coluna", cover: "/region-covers/coluna.jpg" },
-  "Membros": { icon: "MB", description: "Fraturas, lesões ósseas e doenças articulares.", tone: "membros", cover: "/region-covers/membros.jpg" },
-  "Coxal": { icon: "CX", description: "Pelve, articulações coxofemorais e sacroilíacas.", tone: "coxal", cover: "/region-covers/coxal.jpg" },
-  "Tórax": { icon: "TX", description: "Pulmões, coração, pleura, mediastino e vias aéreas.", tone: "torax", cover: "/region-covers/torax.jpg" },
-  "Abdômen": { icon: "AB", description: "Órgãos, trato gastrointestinal e sistema urinário.", tone: "abdomen", cover: "/region-covers/abdomen.jpg" },
-  "Gestacional": { icon: "GE", description: "Avaliação gestacional, fetos e relação fetopélvica.", tone: "gestacional", cover: "/region-covers/gestacional.jpg" },
-  "Outros": { icon: "OT", description: "Achados diversos, artefatos e materiais radiopacos.", tone: "outros", cover: "/region-covers/outros.jpg" },
+  "Crânio": { icon: "/region-icons/cranio.webp", description: "Calota, cavidades nasais, bulas, dentes e articulações.", tone: "cranio", cover: "/region-covers/cranio.jpg" },
+  "Cervical": { icon: "/region-icons/cervical.webp", description: "Faringe, laringe, traqueia e estruturas cervicais.", tone: "cervical", cover: "/region-covers/cervical.jpg" },
+  "Coluna": { icon: "/region-icons/coluna.webp", description: "Alinhamento, discos, vértebras e alterações degenerativas.", tone: "coluna", cover: "/region-covers/coluna.jpg" },
+  "Membros": { icon: "/region-icons/membros.webp", description: "Fraturas, lesões ósseas e doenças articulares.", tone: "membros", cover: "/region-covers/membros.jpg" },
+  "Coxal": { icon: "/region-icons/coxal.webp", description: "Pelve, articulações coxofemorais e sacroilíacas.", tone: "coxal", cover: "/region-covers/coxal.jpg" },
+  "Tórax": { icon: "/region-icons/torax.webp", description: "Pulmões, coração, pleura, mediastino e vias aéreas.", tone: "torax", cover: "/region-covers/torax.jpg" },
+  "Abdômen": { icon: "/region-icons/abdomen.webp", description: "Órgãos, trato gastrointestinal e sistema urinário.", tone: "abdomen", cover: "/region-covers/abdomen.jpg" },
+  "Gestacional": { icon: "/region-icons/gestacional.webp", description: "Avaliação gestacional, fetos e relação fetopélvica.", tone: "gestacional", cover: "/region-covers/gestacional.jpg" },
+  "Outros": { icon: "/region-icons/outros.webp", description: "Achados diversos, artefatos e materiais radiopacos.", tone: "outros", cover: "/region-covers/outros.jpg" },
 };
 
 export default function Home() {
@@ -386,7 +386,11 @@ export default function Home() {
   const [confirmOpen, setConfirmOpen] = useState(true);
   const [pitfallsOpen, setPitfallsOpen] = useState(false);
   const [draftOpen, setDraftOpen] = useState(false);
-  const moduleRows = useRef<Record<string, HTMLDivElement | null>>({});
+  const [showAll, setShowAll] = useState(false);
+  const [recentIds, setRecentIds] = useState<string[]>([]);
+  const [recentLoaded, setRecentLoaded] = useState(false);
+  const [compactSearch, setCompactSearch] = useState(false);
+  const regionCarousel = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -411,6 +415,31 @@ export default function Home() {
   }, [drafts, draftsLoaded]);
 
   useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("atlasrad-recent");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) setRecentIds(parsed.filter((id): id is string => typeof id === "string").slice(0, 8));
+      }
+    } catch {
+      window.localStorage.removeItem("atlasrad-recent");
+    } finally {
+      setRecentLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (recentLoaded) window.localStorage.setItem("atlasrad-recent", JSON.stringify(recentIds));
+  }, [recentIds, recentLoaded]);
+
+  useEffect(() => {
+    const updateCompactSearch = () => setCompactSearch(window.scrollY > 230);
+    updateCompactSearch();
+    window.addEventListener("scroll", updateCompactSearch, { passive: true });
+    return () => window.removeEventListener("scroll", updateCompactSearch);
+  }, []);
+
+  useEffect(() => {
     if (!saved) return;
     const timer = window.setTimeout(() => setSaved(false), 2600);
     return () => window.clearTimeout(timer);
@@ -423,6 +452,7 @@ export default function Home() {
         setGuideOpen(false);
         setRegion(state?.view === "library" ? state.region : "Todos");
         setSearch(state?.view === "library" ? state.search : "");
+        setShowAll(state?.view === "library" ? Boolean(state.catalog) : false);
         scrollToTop();
         return;
       }
@@ -456,6 +486,11 @@ export default function Home() {
     const text = `${item.title} ${item.region} ${item.model}`.toLowerCase();
     return (region === "Todos" || item.region === region) && text.includes(search.toLowerCase());
   }).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" })), [region, search]);
+  const continueItems = useMemo(() => {
+    const recent = recentIds.map((id) => references.find((item) => item.id === id)).filter((item): item is Reference => Boolean(item));
+    const fallback = regionOrder.map((module) => references.find((item) => item.region === module)).filter((item): item is Reference => Boolean(item));
+    return [...recent, ...fallback.filter((item) => !recent.some((recentItem) => recentItem.id === item.id))].slice(0, 8);
+  }, [recentIds]);
   const output = drafts.length ? drafts.map((draft) => formatReportText(draft.fullText)).join("\n\n") : formatReportText(`RELATÓRIO RADIOGRÁFICO
 - [Adicione um modelo da biblioteca]
 
@@ -485,6 +520,7 @@ COMENTÁRIOS
     setConfirmOpen(true);
     setPitfallsOpen(false);
     setActive(item);
+    setRecentIds((current) => [item.id, ...current.filter((id) => id !== item.id)].slice(0, 8));
     setFullText(existing ? formatReportText(existing.fullText) : fullModelText(item));
     pushHistory({ view: "reference", id: item.id });
     scrollToTop();
@@ -492,12 +528,20 @@ COMENTÁRIOS
   const openRegion = (nextRegion: string) => {
     setRegion(nextRegion);
     setSearch("");
+    setShowAll(false);
     pushHistory({ view: "library", region: nextRegion, search: "" });
     scrollToTop();
   };
-  const scrollModule = (module: string, direction: -1 | 1) => {
-    const row = moduleRows.current[module];
-    if (row) row.scrollBy({ left: direction * Math.max(260, row.clientWidth * 0.82), behavior: "smooth" });
+  const openAllCards = () => {
+    setRegion("Todos");
+    setSearch("");
+    setShowAll(true);
+    pushHistory({ view: "library", region: "Todos", search: "", catalog: true });
+    scrollToTop();
+  };
+  const scrollRegions = (direction: -1 | 1) => {
+    const row = regionCarousel.current;
+    if (row) row.scrollBy({ left: direction * Math.max(260, row.clientWidth * 0.72), behavior: "smooth" });
   };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
@@ -550,34 +594,36 @@ COMENTÁRIOS
 
   return <main className="portal">
     <header className="portal-header">
-      <AtlasRadBrand />
-      <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }))); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
-      <BookLinks/>
-      <button className="header-guide-button" type="button" onClick={openGuide}>Guia de interpretação</button>
+      <button className="header-home-button" type="button" onClick={() => openRegion("Todos")} aria-label="Voltar ao início"><AtlasRadBrand /></button>
+      <label className={`portal-search portal-search-compact${compactSearch || region !== "Todos" || search || showAll ? " visible" : ""}`}><span>⌕</span><input aria-label="Buscar modelo no cabeçalho" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); setShowAll(false); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
+        <div className="header-actions" role="group" aria-label="Acessos rápidos">
+        <details className="materials-menu"><summary>Materiais</summary><div><BookLinks/></div></details>
+        <button className="header-guide-button" type="button" onClick={openGuide}>Guia</button>
+        <button className={`header-draft-button${draftOpen ? " active" : ""}`} type="button" onClick={() => setDraftOpen((current) => !current)}>Rascunho <span>{drafts.length}</span></button>
+        </div>
     </header>
-    <aside className="portal-sidebar" aria-label="Navegação principal">
-      <button type="button" className={region === "Todos" && !search ? "active" : ""} onClick={() => openRegion("Todos")}><span>⌂</span><b>Início</b></button>
-      {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => <button type="button" className={region === item ? "active" : ""} onClick={() => openRegion(item)} key={item} title={item}><b>{item}</b></button>)}
-      <button type="button" onClick={openGuide}><span>?</span><b>Guia</b></button>
-      <button type="button" className={draftOpen ? "active" : ""} onClick={() => setDraftOpen((current) => !current)}><span>✎</span><b>Rascunho</b></button>
-    </aside>
     <section className="portal-main">
       {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
-      {region === "Todos" && !search && <section className="portal-hero">
-        <div><p className="eyebrow">{references.length} FICHAS + GUIA DE INTERPRETAÇÃO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={openGuide}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
-        <div className="hero-summary"><span><b>{references.length}</b> fichas completas</span><span><b>{regionOrder.length}</b> áreas de estudo</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
+      {region === "Todos" && !showAll && <section className="portal-hero">
+        <div className="hero-copy"><p className="eyebrow">BIBLIOTECA DE RADIOLOGIA VETERINÁRIA</p><h1>Encontre o modelo certo<br/><em>para cada achado.</em></h1><p>Pesquise alterações, estruturas ou regiões e acesse descrições completas para estudar e adaptar ao seu caso.</p></div>
+        <label className="hero-search"><span>⌕</span><input aria-label="Pesquisar na biblioteca" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); setShowAll(false); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
+        <div className="hero-summary" aria-label="Resumo da biblioteca"><span><b>{references.length}</b> fichas</span><span><b>{regionOrder.length}</b> regiões</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
       </section>}
 
       {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy} disabled={!drafts.length}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
 
       {search ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">RESULTADOS DA BUSCA</p><h2>{visible.length} {visible.length === 1 ? "ficha encontrada" : "fichas encontradas"}</h2></div><button type="button" onClick={() => openRegion("Todos")}>Limpar busca ×</button></div>{visible.length ? <div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div> : <div className="search-empty" role="status"><b>Nenhum modelo encontrado.</b><p>Tente outra alteração, estrutura ou região anatômica.</p></div>}</section>
-      : region !== "Todos" ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">MÓDULO DE ESTUDO</p><h2>{region}</h2><p>{regionModules[region]?.description}</p></div><button type="button" onClick={() => openRegion("Todos")}>← Todos os módulos</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
-      : <section className="module-catalog">
-        <div className="catalog-heading"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2>Estude por região</h2></div><p>Todos os modelos permanecem em ordem alfabética dentro de cada módulo.</p></div>
-        {regionOrder.filter((item) => references.some((reference) => reference.region === item)).map((item) => {
-          const moduleItems = references.filter((reference) => reference.region === item).sort((first, second) => first.title.localeCompare(second.title, "pt-BR", { sensitivity: "base" }));
-          return <section className="module-row" key={item}><div className="module-row-head"><div><h3>{item}</h3><p>{regionModules[item]?.description}</p></div><div className="module-row-actions"><button type="button" className="carousel-arrow" aria-label={`Voltar cards de ${item}`} onClick={() => scrollModule(item, -1)}>←</button><button type="button" className="carousel-arrow" aria-label={`Avançar cards de ${item}`} onClick={() => scrollModule(item, 1)}>→</button><button type="button" className="view-all" onClick={() => openRegion(item)}>Ver todas ({moduleItems.length}) →</button></div></div><div className="course-card-row" ref={(node) => { moduleRows.current[item] = node; }}>{moduleItems.map(renderLearningCard)}</div></section>;
-        })}
+      : region !== "Todos" ? <section className="portal-library module-library"><div className="module-library-cover"><img src={regionModules[region]?.cover} alt=""/><div><p className="section-label">MÓDULO DE ESTUDO</p><h2>{region}</h2><p>{regionModules[region]?.description}</p><span>{visible.length} {visible.length === 1 ? "ficha" : "fichas"} em ordem alfabética</span></div></div><div className="portal-section-head module-results-head"><div><h3>Fichas do módulo</h3></div><button type="button" onClick={() => openRegion("Todos")}>← Todas as regiões</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
+      : showAll ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">CATÁLOGO COMPLETO</p><h2>Todas as fichas</h2><p>{references.length} modelos organizados alfabeticamente.</p></div><button type="button" onClick={() => openRegion("Todos")}>← Voltar ao início</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
+      : !search && <section className="home-dashboard">
+        <section className="region-explorer" aria-labelledby="region-explorer-title">
+          <div className="home-section-head"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2 id="region-explorer-title">Estude por região</h2><p>Escolha uma área anatômica para abrir todas as fichas relacionadas.</p></div><div className="region-carousel-actions"><button type="button" aria-label="Voltar regiões" onClick={() => scrollRegions(-1)}>←</button><button type="button" aria-label="Avançar regiões" onClick={() => scrollRegions(1)}>→</button></div></div>
+          <div className="region-card-row" ref={regionCarousel}>{regionOrder.map((item) => { const count = references.filter((reference) => reference.region === item).length; return <button className="region-card" type="button" key={item} onClick={() => openRegion(item)} aria-label={`Abrir ${item}: ${count} fichas`}><img src={regionModules[item].icon} alt="" loading="lazy" decoding="async"/><span><b>{item}</b><small>{count} {count === 1 ? "ficha" : "fichas"}</small></span></button>; })}</div>
+        </section>
+        <section className="continue-section" aria-labelledby="continue-title">
+          <div className="home-section-head"><div><p className="section-label">SUA BIBLIOTECA</p><h2 id="continue-title">{recentIds.length ? "Continuar estudando" : "Comece por aqui"}</h2><p>{recentIds.length ? "As últimas fichas abertas neste navegador." : "Uma seleção inicial com diferentes regiões anatômicas."}</p></div><button className="view-all" type="button" onClick={openAllCards}>Ver todas as fichas →</button></div>
+          <div className="reference-grid continue-grid">{continueItems.map(renderLearningCard)}</div>
+        </section>
       </section>}
     </section>
   </main>;
