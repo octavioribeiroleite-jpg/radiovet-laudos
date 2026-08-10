@@ -18,6 +18,7 @@ type Reference = {
   suggestedComment?: string;
   visual?: VisualReference;
   kind?: "pre-laudo" | "alteração";
+  complete?: boolean;
 };
 type Draft = { id: string; title: string; region: string; fullText: string };
 
@@ -119,7 +120,7 @@ function recommendedComment(item: Reference) {
 }
 
 function completeDescription(item: Reference) {
-  if (item.kind === "pre-laudo") return item.model;
+  if (item.kind === "pre-laudo" || item.complete) return item.model;
   const title = item.title.toLowerCase();
   const main = item.model.trim().replace(/[.;]$/, "");
   const normalLines = (normalLinesByRegion[item.region] || normalLinesByRegion["Outros"])
@@ -247,6 +248,97 @@ const references: Reference[] = [
       ...detail,
     };
   }),
+  {
+    id: "cenario-torax-normal",
+    title: "Tórax dentro da normalidade",
+    region: "Tórax",
+    kind: "alteração",
+    complete: true,
+    model: `- Campos pulmonares de radiopacidade adequada e padrão pulmonar preservado.
+- Silhueta traqueal de diâmetro e contornos preservados.
+- Silhueta cardíaca de tamanho e contorno preservados.
+- Mediastino cranial normoespesso e de radiopacidade ideal.
+- Demais estruturas sem alterações radiográficas dignas de nota.`,
+    impression: "Achados radiográficos torácicos dentro dos padrões de normalidade.",
+    appearance: ["Campos pulmonares com radiopacidade e padrão preservados.", "Traqueia, coração e mediastino sem desvios ou alterações de contorno.", "Ausência de alterações pleurais ou de outras estruturas avaliadas."],
+    readingGuide: regionGuide["Tórax"],
+    differentials: ["Avaliar a qualidade técnica e a fase respiratória antes de concluir normalidade."],
+    suggestedComment: "Correlacionar com os sinais clínicos; alterações discretas ou incipientes podem não ser radiograficamente evidentes.",
+    source: "Cenário de tórax baseado em laudo do acervo pessoal, anonimizado (2026).",
+  },
+  {
+    id: "cenario-torax-broncopneumopatia-cardiomegalia-diafragma",
+    title: "Broncopneumopatia, cardiomegalia e alteração diafragmática",
+    region: "Tórax",
+    kind: "alteração",
+    complete: true,
+    model: `- Campos pulmonares discretamente opacificados por padrão intersticiobronquial, mais evidente em lobos craniais.
+- Cúpula diafragmática direita projetada cranialmente, promovendo deslocamento contralateral da silhueta cardíaca.
+- Silhueta traqueal de diâmetro e aspecto preservados.
+- Silhueta cardíaca aumentada de tamanho, promovendo deslocamento dorsal da silhueta traqueal.
+- Mediastino cranial normoespesso e de radiopacidade ideal.
+- Demais estruturas sem alterações radiográficas dignas de nota.`,
+    impression: "Broncopneumopatia inflamatória crônica discreta; cardiomegalia esquerda; alteração de cúpula diafragmática direita, tendo paralisia diafragmática unilateral como diagnóstico diferencial.",
+    appearance: ["Padrão intersticiobronquial com predomínio cranial.", "Aumento cardíaco com deslocamento dorsal da traqueia.", "Cúpula diafragmática assimétrica e projetada cranialmente."],
+    readingGuide: regionGuide["Tórax"],
+    differentials: ["Processo infeccioso inicial nos lobos craniais.", "Outras causas de alteração de posição da cúpula diafragmática."],
+    suggestedComment: "A critério clínico, sugere-se ecodopplercardiograma e acompanhamento radiográfico conforme a evolução clínica e respiratória.",
+    source: "Cenário de tórax baseado em laudo do acervo pessoal, anonimizado (2026).",
+  },
+  {
+    id: "cenario-torax-hernia-diafragmatica-trauma",
+    title: "Hérnia diafragmática traumática e pneumomediastino",
+    region: "Tórax",
+    kind: "alteração",
+    complete: true,
+    model: `- Perda da definição das cúpulas diafragmáticas, com deslocamento cranial de órgãos abdominais sobrepondo-se aos campos pulmonares e deslocando a silhueta cardíaca.
+- Conteúdo gasoso adjacente ao segmento traqueal cervical e distribuído pelo mediastino cranial, sem descontinuidade traqueal radiograficamente evidente.
+- Tecidos moles laterais à parede torácica com acúmulo de conteúdo gasoso.
+- Campos pulmonares passíveis de avaliação com aumento de radiopacidade e focos tendendo ao padrão alveolar.
+- Demais estruturas sem alterações radiográficas dignas de nota.`,
+    impression: "Hérnia diafragmática com herniação cranial de estruturas abdominais; pneumomediastino; enfisema subcutâneo; aumento de radiopacidade pulmonar sugestivo de contusão ou hemorragia pulmonar.",
+    appearance: ["Perda do contorno diafragmático e presença de órgãos abdominais no tórax.", "Gás livre delineando estruturas do mediastino.", "Focos pulmonares intersticiais a alveolares em contexto traumático."],
+    readingGuide: regionGuide["Tórax"],
+    differentials: ["Pequena lesão traqueal não identificável radiograficamente.", "Perfuração da parede musculotorácica associada."],
+    suggestedComment: "Recomenda-se estabilização clínica e controle radiográfico após as medidas terapêuticas, conforme a condição do paciente.",
+    source: "Cenário de tórax baseado em laudo do acervo pessoal, anonimizado (2026).",
+  },
+  {
+    id: "cenario-torax-metaplasia-ossea-acompanhamento",
+    title: "Metaplasia óssea pulmonar em acompanhamento",
+    region: "Tórax",
+    kind: "alteração",
+    complete: true,
+    model: `- Múltiplas estruturas puntiformes de radiopacidade mineral, medindo menos de 2 mm, dispersas pelo parênquima pulmonar.
+- Achados sem evidências radiográficas de progressão em comparação ao exame anterior, quando disponível.
+- Coluna torácica e esterno devem ser descritos separadamente caso haja alterações concomitantes.
+- Demais estruturas avaliadas sem alterações radiográficas dignas de nota.`,
+    impression: "Múltiplos focos mineralizados estáveis no parênquima pulmonar, compatíveis com metaplasia óssea pulmonar (osteomas).",
+    appearance: ["Focos minerais diminutos e múltiplos no parênquima pulmonar.", "Distribuição difusa, geralmente sem efeito de massa.", "Estabilidade temporal é um dado relevante para a conclusão."],
+    readingGuide: regionGuide["Tórax"],
+    differentials: ["Granulomas mineralizados.", "Metástases mineralizadas, conforme contexto clínico."],
+    suggestedComment: "Quando houver exame anterior, descreva objetivamente a estabilidade ou progressão dos focos mineralizados.",
+    source: "Cenário de tórax baseado em laudo do acervo pessoal, anonimizado (2026).",
+  },
+  {
+    id: "cenario-torax-megaesofago-broncopneumopatia",
+    title: "Megaesôfago e broncopneumopatia crônica",
+    region: "Tórax",
+    kind: "alteração",
+    complete: true,
+    model: `- Campos pulmonares discretamente opacificados por padrão intersticiobronquial.
+- Esôfago dilatado por conteúdo gasoso em toda a sua extensão, associado a área de espessamento de tecidos moles em sua porção cranial.
+- Silhueta traqueal de diâmetro e aspecto preservados.
+- Silhueta cardíaca de tamanho e formato preservados.
+- Mediastino cranial normoespesso e de radiopacidade ideal.
+- Demais estruturas sem alterações radiográficas dignas de nota.`,
+    impression: "Megaesôfago; espessamento parietal em porção cranial do esôfago, com diferenciais de pólipo, neoplasia ou inflamação; broncopneumopatia inflamatória crônica discreta.",
+    appearance: ["Dilatação esofágica por gás em toda a extensão.", "Espessamento de tecidos moles no segmento esofágico cranial.", "Padrão intersticiobronquial discreto associado."],
+    readingGuide: regionGuide["Tórax"],
+    differentials: ["Pólipo esofágico.", "Processo neoplásico ou inflamatório esofágico.", "Pneumonia aspirativa, conforme distribuição pulmonar e sinais clínicos."],
+    suggestedComment: "A critério clínico, sugere-se esofagograma e/ou endoscopia para melhor caracterização do esôfago, além de correlação com os sinais respiratórios.",
+    source: "Cenário de tórax baseado em laudo do acervo pessoal, anonimizado (2026).",
+  },
 ];
 
 const regionOrder = ["Crânio", "Cervical", "Coluna", "Membros", "Coxal", "Tórax", "Abdômen", "Gestacional", "Outros"];
@@ -407,7 +499,7 @@ COMENTÁRIOS
     <section className="portal-main">
       {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
       {region === "Todos" && !search && <section className="portal-hero">
-        <div><p className="eyebrow">218 FICHAS + GUIA DE INTERPRETAÇÃO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={openGuide}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
+        <div><p className="eyebrow">{references.length} FICHAS + GUIA DE INTERPRETAÇÃO</p><h1>Sua biblioteca de<br/><em>radiologia veterinária.</em></h1><p>Estude por região, reconheça os sinais radiográficos e encontre rapidamente uma descrição completa para adaptar ao seu caso.</p><div className="portal-hero-actions"><button type="button" className="intro-guide-button" onClick={openGuide}>Abrir guia de interpretação <span>→</span></button><button type="button" className="hero-secondary" onClick={() => openRegion("Tórax")}>Explorar as fichas</button></div></div>
         <div className="hero-summary"><span><b>{references.length}</b> fichas completas</span><span><b>{regionOrder.length}</b> áreas de estudo</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
       </section>}
 

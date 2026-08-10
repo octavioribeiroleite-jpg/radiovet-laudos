@@ -21,7 +21,7 @@ test("server-renders the AtlasRad library", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>AtlasRad \| Auxiliador de laudos radiográficos<\/title>/i);
-  assert.match(html, /218 FICHAS \+ GUIA DE INTERPRETAÇÃO/);
+  assert.match(html, /223(?:<!-- -->)? FICHAS \+ GUIA DE INTERPRETAÇÃO/);
   assert.match(html, /Abrir guia de interpretação/);
   assert.match(html, /class="portal-sidebar"/);
   assert.match(html, /Estude por região/);
@@ -68,7 +68,9 @@ assert.doesNotMatch(moduleItemsLine, /\.slice\(/);
   assert.match(page, /https:\/\/drive\.google\.com\/file\/d\/122caod-x9mungOKW22H1EuQtHo9N50Ws/);
   assert.match(page, /https:\/\/drive\.google\.com\/file\/d\/1S1TdlfXlJa1QRKYf1JjDkS2Lgd1txFUt/);
   assert.match(page, /target="_blank" rel="noopener noreferrer"/);
-  assert.doesNotMatch(page, /CASOS DO SEU ACERVO/);
+  assert.match(page, /Tórax dentro da normalidade/);
+  assert.match(page, /Hérnia diafragmática traumática e pneumomediastino/);
+  assert.match(page, /complete: true/);
   assert.doesNotMatch(page, /case-examples\//);
   assert.match(context, /Método de interpretação/);
   assert.match(context, /Técnica, posicionamento e projeções/);
