@@ -259,20 +259,15 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
   .carousel-arrow{width:38px;height:38px}
 }
 
-/* Identidade AtlasRad — clínica, editorial e intencionalmente discreta. */
+/* Identidade AtlasRad — wordmark limpo, sem símbolo decorativo no cabeçalho. */
 :root{--petroleum:#102a2d;--petroleum-soft:#173b3e;--coral:#ef7c62;--sage:#9ec9b8;--ivory:#fcfbf6}
-.atlasrad-brand{gap:10px;min-width:244px;letter-spacing:0}
-.atlasrad-mark{width:31px;height:31px;position:relative;display:grid;place-items:center;overflow:hidden;border:1.5px solid rgba(239,124,98,.9);border-radius:9px;background:linear-gradient(145deg,#1a4546,#102a2d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.atlasrad-mark i{position:absolute;width:14px;height:18px;top:6px;border:2px solid var(--coral);border-bottom:0;clip-path:polygon(50% 0,100% 100%,78% 100%,50% 38%,22% 100%,0 100%)}
-.atlasrad-mark b{position:absolute;width:18px;height:1px;top:18px;background:var(--coral);transform:rotate(-1deg)}
-.atlasrad-mark em{position:absolute;width:22px;height:22px;border:1px solid rgba(158,201,184,.52);border-left-color:transparent;border-bottom-color:transparent;border-radius:50%;transform:rotate(-42deg)}
-.atlasrad-wordmark{display:grid;grid-template-columns:auto auto;align-items:baseline;column-gap:1px;line-height:.9}
-.atlasrad-wordmark strong{font-size:16px;font-weight:850;letter-spacing:1.1px;color:var(--ivory)}
+.atlasrad-brand{min-width:142px;letter-spacing:0}
+.atlasrad-wordmark{display:inline-flex;align-items:baseline;gap:2px;line-height:1}
+.atlasrad-wordmark strong{font-size:17px;font-weight:850;letter-spacing:1px;color:var(--ivory)}
 .atlasrad-wordmark strong+strong{color:var(--coral)}
-.atlasrad-wordmark small{grid-column:1/-1;margin-top:4px;color:#9ab8b0;font-size:7px;font-weight:700;letter-spacing:.5px;line-height:1;text-transform:uppercase}
-.atlasrad-brand.compact{min-width:184px}.atlasrad-brand.compact .atlasrad-mark{width:28px;height:28px;border-radius:8px}.atlasrad-brand.compact .atlasrad-wordmark strong{font-size:14px}.atlasrad-brand.compact .atlasrad-wordmark small{display:none}
+.atlasrad-brand.compact{min-width:134px}.atlasrad-brand.compact .atlasrad-wordmark strong{font-size:15px}
 .portal-header{height:62px;padding-inline:24px;background:linear-gradient(90deg,#102a2d 0%,#112e31 100%);box-shadow:0 1px 10px rgba(8,31,33,.18)}
-.portal{padding-top:62px}.portal-header .atlasrad-brand{margin-right:20px}.portal-search{max-width:610px;flex:1;height:38px;margin:0 auto;border-radius:9px;background:rgba(255,255,255,.075);border-color:rgba(203,229,219,.21)}
+.portal{padding-top:62px}.portal-header .atlasrad-brand{margin-right:18px}.portal-search{max-width:610px;flex:1;height:38px;margin:0 auto;border-radius:9px;background:rgba(255,255,255,.075);border-color:rgba(203,229,219,.21)}
 .portal-header .book-links{gap:5px}.portal-header .book-links a,.portal-header .header-guide-button{min-height:32px;padding:0 10px;border-color:rgba(203,229,219,.17);background:transparent;color:#dce9e4;font-size:9px;box-shadow:none}.portal-header .book-links a span{color:var(--coral)}.portal-header .header-guide-button{margin-left:2px}.portal-header .book-links a:hover,.portal-header .header-guide-button:hover{background:rgba(255,255,255,.11);color:#fff}
 .portal-sidebar{top:62px;background:linear-gradient(180deg,#214f46,#1b483f)}
 .portal-hero{background:radial-gradient(circle at 85% 28%,rgba(239,124,98,.24),transparent 20%),radial-gradient(circle at 76% 65%,rgba(158,201,184,.3),transparent 23%),linear-gradient(120deg,#e6f1eb,#fbfaf4 74%)}
@@ -281,6 +276,6 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
 .course-card-cover:after{background:linear-gradient(90deg,rgba(9,31,34,.3),rgba(9,31,34,.08) 65%),linear-gradient(0deg,rgba(9,31,34,.5),transparent 58%)}
 .course-style-card:nth-child(2n) .course-card-cover img{object-position:35% 50%}.course-style-card:nth-child(3n) .course-card-cover img{object-position:68% 50%}.course-style-card:nth-child(4n) .course-card-cover img{filter:grayscale(.1) contrast(1.05)}
 .card-meta span{color:#dd6e85}.card-impression{border-left-color:#5e9a87;background:#f0f7f3}
-@media(max-width:1250px){.portal-header .atlasrad-brand{min-width:215px;margin-right:8px}}
-@media(max-width:1100px){.portal{padding-top:62px}.portal-sidebar{top:62px}.portal-main{padding-top:52px}.portal-header .atlasrad-brand{min-width:192px}.atlasrad-wordmark small{display:none}}
-@media(max-width:600px){.portal{padding-top:90px}.portal-header{min-height:90px;height:auto;padding:8px 14px;grid-template-columns:auto 1fr}.portal-header .atlasrad-brand{min-width:0;margin:0}.atlasrad-mark{width:28px;height:28px}.atlasrad-wordmark strong{font-size:14px}.atlasrad-wordmark small{display:none}.portal-header .portal-search{grid-column:1/-1;grid-row:2;width:100%;height:36px}.portal-sidebar{top:90px}.portal-main{padding-top:52px}}
+@media(max-width:1250px){.portal-header .atlasrad-brand{min-width:142px;margin-right:8px}}
+@media(max-width:1100px){.portal{padding-top:62px}.portal-sidebar{top:62px}.portal-main{padding-top:52px}.portal-header .atlasrad-brand{min-width:142px}}
+@media(max-width:600px){.portal{padding-top:90px}.portal-header{min-height:90px;height:auto;padding:8px 14px;grid-template-columns:auto 1fr}.portal-header .atlasrad-brand{min-width:0;margin:0}.atlasrad-wordmark strong{font-size:15px}.portal-header .portal-search{grid-column:1/-1;grid-row:2;width:100%;height:36px}.portal-sidebar{top:90px}.portal-main{padding-top:52px}}

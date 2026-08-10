@@ -40,8 +40,7 @@ function BookLinks() {
 
 function AtlasRadBrand({ compact = false }: { compact?: boolean }) {
   return <div className={`brand atlasrad-brand${compact ? " compact" : ""}`} aria-label="AtlasRad — Biblioteca de radiologia veterinária">
-    <span className="atlasrad-mark" aria-hidden="true"><i /><b /><em /></span>
-    <span className="atlasrad-wordmark"><strong>ATLAS</strong><strong>RAD</strong><small>Biblioteca de radiologia veterinária</small></span>
+    <span className="atlasrad-wordmark"><strong>ATLAS</strong><strong>RAD</strong></span>
   </div>;
 }
 
