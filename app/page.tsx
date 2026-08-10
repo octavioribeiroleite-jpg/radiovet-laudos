@@ -21,6 +21,18 @@ type Reference = {
   complete?: boolean;
 };
 type Draft = { id: string; title: string; region: string; fullText: string };
+type AtlasRadHistoryState =
+  | { view: "library"; region: string; search: string }
+  | { view: "guide" }
+  | { view: "reference"; id: string };
+
+function historyState(state: AtlasRadHistoryState) {
+  return { atlasrad: state };
+}
+
+function scrollToTop() {
+  requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
+}
 
 function BookLinks() {
   return <nav className="book-links" aria-label="Livros de consulta"><a href="https://drive.google.com/file/d/122caod-x9mungOKW22H1EuQtHo9N50Ws" target="_blank" rel="noopener noreferrer">Livro de radiologia <span>↗</span></a><a href="https://drive.google.com/file/d/1S1TdlfXlJa1QRKYf1JjDkS2Lgd1txFUt" target="_blank" rel="noopener noreferrer">Essencial <span>↗</span></a></nav>;
@@ -398,6 +410,42 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [saved]);
 
+  useEffect(() => {
+    const restore = (state: AtlasRadHistoryState | undefined) => {
+      if (!state || state.view === "library") {
+        setActive(null);
+        setGuideOpen(false);
+        setRegion(state?.view === "library" ? state.region : "Todos");
+        setSearch(state?.view === "library" ? state.search : "");
+        scrollToTop();
+        return;
+      }
+      if (state.view === "guide") {
+        setActive(null);
+        setGuideOpen(true);
+        scrollToTop();
+        return;
+      }
+      const item = references.find((reference) => reference.id === state.id);
+      if (!item) return;
+      setGuideOpen(false);
+      setSaved(false);
+      setConfirmOpen(true);
+      setPitfallsOpen(false);
+      setActive(item);
+      setFullText(fullModelText(item));
+      scrollToTop();
+    };
+
+    const current = window.history.state?.atlasrad as AtlasRadHistoryState | undefined;
+    if (!current) window.history.replaceState(historyState({ view: "library", region: "Todos", search: "" }), "", window.location.href);
+    else restore(current);
+
+    const onPopState = (event: PopStateEvent) => restore(event.state?.atlasrad as AtlasRadHistoryState | undefined);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const visible = useMemo(() => references.filter((item) => {
     const text = `${item.title} ${item.region} ${item.model}`.toLowerCase();
     return (region === "Todos" || item.region === region) && text.includes(search.toLowerCase());
@@ -411,8 +459,17 @@ IMPRESSÕES DIAGNÓSTICAS
 COMENTÁRIOS
 - [Comentário]`);
   const activeContext = active ? getThrallContext(active.title, active.region) : null;
-  const scrollToTop = () => requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
+  const pushHistory = (state: AtlasRadHistoryState) => window.history.pushState(historyState(state), "", window.location.href);
+  const goBack = () => {
+    if (window.history.state?.atlasrad) window.history.back();
+    else {
+      setActive(null);
+      setGuideOpen(false);
+      scrollToTop();
+    }
+  };
   const openGuide = () => {
+    pushHistory({ view: "guide" });
     setGuideOpen(true);
     scrollToTop();
   };
@@ -423,11 +480,13 @@ COMENTÁRIOS
     setPitfallsOpen(false);
     setActive(item);
     setFullText(existing ? formatReportText(existing.fullText) : fullModelText(item));
+    pushHistory({ view: "reference", id: item.id });
     scrollToTop();
   };
   const openRegion = (nextRegion: string) => {
     setRegion(nextRegion);
     setSearch("");
+    pushHistory({ view: "library", region: nextRegion, search: "" });
     scrollToTop();
   };
   const scrollModule = (module: string, direction: -1 | 1) => {
@@ -452,13 +511,13 @@ COMENTÁRIOS
     const nextDrafts = drafts.some((item) => item.id === draft.id) ? drafts.map((item) => item.id === draft.id ? draft : item) : [...drafts, draft];
     window.localStorage.setItem("atlasrad-drafts", JSON.stringify(nextDrafts));
     setDrafts(nextDrafts);
-    setActive(null);
     setSaved(true);
+    goBack();
   };
   const copy = async () => { await navigator.clipboard.writeText(formatReportText(output)); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
 
   if (guideOpen) return <main className="thrall-guide-page">
-    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={() => setGuideOpen(false)}>← Voltar à biblioteca</button></header>
+    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={goBack}>← Voltar à biblioteca</button></header>
     <section className="guide-hero"><p className="eyebrow">SÍNTESE APLICADA ATLASRAD</p><h1>Entenda o sinal antes de concluir.</h1><p>Um roteiro prático para transformar a observação radiográfica em descrição, impressão e recomendação, reunindo técnica, trauma, ortopedia e raciocínio diferencial.</p><div className="guide-stats"><span><b>{references.length}</b> fichas relacionadas</span><span><b>{thrallStudyGuides.length}</b> módulos de leitura</span><span><b>1</b> biblioteca integrada</span></div></section>
     <section className="guide-shell">
       <aside className="guide-index"><p className="section-label">NESTE GUIA</p>{thrallStudyGuides.map((guide, index) => <a href={`#${guide.id}`} key={guide.id}><span>{String(index + 1).padStart(2, "0")}</span>{guide.title}</a>)}</aside>
@@ -467,7 +526,7 @@ COMENTÁRIOS
   </main>;
 
   if (active) return <main className="writing-mode">
-    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Ficha de consulta</p><BookLinks/><button className="back" type="button" onClick={() => setActive(null)}>← Voltar à biblioteca</button></header>
+    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Ficha de consulta</p><BookLinks/><button className="back" type="button" onClick={goBack}>← Voltar à biblioteca</button></header>
     <section className="writing-head"><p className="eyebrow">{active.kind === "pre-laudo" ? "MODELO PRONTO" : "ALTERAÇÃO RADIOGRÁFICA"} · {active.region.toUpperCase()}</p><h1>{active.title}</h1><p>Veja como a alteração aparece, consulte uma descrição completa e leve uma impressão diagnóstica direta para o seu rascunho.</p></section>
     <section className="clinical-grid">
       <section className="clinical-reference">
@@ -479,7 +538,7 @@ COMENTÁRIOS
         {activeContext && <article className="thrall-context-card"><div className="thrall-context-head"><div><p className="section-label">CONTEXTO DE ESTUDO</p><h2>{activeContext.chapterTitle}</h2></div><span>{activeContext.chapter}</span></div><p className="thrall-summary">{activeContext.summary}</p><div className="thrall-explain"><div><p className="section-label">POR QUE APARECE ASSIM</p><p>{activeContext.mechanism}</p></div><div><p className="section-label">QUANDO OUTRO EXAME AJUDA</p><p>{activeContext.nextStep}</p></div></div><button className="disclosure-button" type="button" aria-expanded={confirmOpen} aria-controls="context-confirm-list" onClick={() => setConfirmOpen((current) => !current)}>O que confirmar antes de concluir<span>{confirmOpen ? "−" : "+"}</span></button>{confirmOpen && <ul className="context-disclosure-panel" id="context-confirm-list">{activeContext.confirm.map((item) => <li key={item}>{item}</li>)}</ul>}<button className="disclosure-button" type="button" aria-expanded={pitfallsOpen} aria-controls="context-pitfalls-list" onClick={() => setPitfallsOpen((current) => !current)}>Armadilhas e limitações<span>{pitfallsOpen ? "−" : "+"}</span></button>{pitfallsOpen && <ul className="context-disclosure-panel" id="context-pitfalls-list">{activeContext.pitfalls.map((item) => <li key={item}>{item}</li>)}</ul>}</article>}
         <article className="consult-card"><div><p className="section-label">ROTEIRO DE LEITURA</p><ul>{active.readingGuide.map((item) => <li key={item}>{item}</li>)}</ul></div><div><p className="section-label">DIFERENCIAIS E CUIDADOS</p><ul>{active.differentials.length ? active.differentials.map((item) => <li key={item}>{item}</li>) : <li>Não se aplica ao modelo de normalidade.</li>}</ul></div></article>
       </section>
-      <article className="editor-card clinical-editor"><p className="section-label">ADAPTE PARA O SEU CASO</p><h2>Modelo completo</h2><p className="editor-help">Todo o conteúdo está dentro de uma única caixa. Ajuste o texto livremente e salve o conjunto completo.</p><label>Relatório, impressões e comentários<textarea className="full-model-editor" value={fullText} onChange={(event) => setFullText(event.target.value)} /></label><div className="writing-actions"><button type="button" className="secondary" onClick={() => setActive(null)}>Cancelar</button><button type="button" className="primary" onClick={saveDraft}>Salvar modelo completo</button></div></article>
+      <article className="editor-card clinical-editor"><p className="section-label">ADAPTE PARA O SEU CASO</p><h2>Modelo completo</h2><p className="editor-help">Todo o conteúdo está dentro de uma única caixa. Ajuste o texto livremente e salve o conjunto completo.</p><label>Relatório, impressões e comentários<textarea className="full-model-editor" value={fullText} onChange={(event) => setFullText(event.target.value)} /></label><div className="writing-actions"><button type="button" className="secondary" onClick={goBack}>Cancelar</button><button type="button" className="primary" onClick={saveDraft}>Salvar modelo completo</button></div></article>
     </section>
   </main>;
 
