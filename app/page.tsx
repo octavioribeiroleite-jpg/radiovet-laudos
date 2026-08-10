@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ebookFindings from "./findings.json";
 import { getThrallContext, thrallStudyGuides } from "./thrall-context";
 
@@ -390,7 +390,6 @@ export default function Home() {
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [recentLoaded, setRecentLoaded] = useState(false);
   const [compactSearch, setCompactSearch] = useState(false);
-  const regionCarousel = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -539,10 +538,6 @@ COMENTÁRIOS
     pushHistory({ view: "library", region: "Todos", search: "", catalog: true });
     scrollToTop();
   };
-  const scrollRegions = (direction: -1 | 1) => {
-    const row = regionCarousel.current;
-    if (row) row.scrollBy({ left: direction * Math.max(260, row.clientWidth * 0.72), behavior: "smooth" });
-  };
   const renderLearningCard = (item: Reference) => <article className={`learning-card course-style-card ${item.kind === "pre-laudo" ? "ready-model" : ""}`} key={item.id} role="button" tabIndex={0} aria-label={`Abrir ficha completa: ${item.title}`} onClick={() => openWriter(item)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); openWriter(item); } }}>
     <div className={`course-card-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
       <img src={regionModules[item.region]?.cover} alt={`Radiografia ilustrativa da região ${item.region.toLowerCase()}`} loading="lazy" decoding="async" />
@@ -605,9 +600,9 @@ COMENTÁRIOS
     <section className="portal-main">
       {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
       {region === "Todos" && !showAll && <section className="portal-hero">
-        <div className="hero-copy"><p className="eyebrow">BIBLIOTECA DE RADIOLOGIA VETERINÁRIA</p><h1>Encontre o modelo certo<br/><em>para cada achado.</em></h1><p>Pesquise alterações, estruturas ou regiões e acesse descrições completas para estudar e adaptar ao seu caso.</p></div>
+        <div className="hero-copy"><h1>O que você quer estudar?</h1></div>
         <label className="hero-search"><span>⌕</span><input aria-label="Pesquisar na biblioteca" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); setShowAll(false); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
-        <div className="hero-summary" aria-label="Resumo da biblioteca"><span><b>{references.length}</b> fichas</span><span><b>{regionOrder.length}</b> regiões</span><span><b>{thrallStudyGuides.length}</b> módulos de interpretação</span></div>
+        {!search && <nav className="region-card-row" aria-label="Estudar por região anatômica">{regionOrder.map((item) => { const count = references.filter((reference) => reference.region === item).length; return <button className="region-card" type="button" key={item} onClick={() => openRegion(item)} aria-label={`Abrir ${item}: ${count} fichas`}><img src={regionModules[item].icon} alt="" loading="lazy" decoding="async"/><b>{item}</b></button>; })}</nav>}
       </section>}
 
       {draftOpen && <section className="portal-draft"><div className="portal-section-head"><div><p className="section-label">MEU RASCUNHO</p><h2>Modelos salvos</h2></div><button type="button" onClick={() => setDraftOpen(false)}>Fechar ×</button></div>{drafts.length ? <div className="draft-list">{drafts.map((draft) => <button type="button" key={draft.id} onClick={() => { const item = references.find((reference) => reference.id === draft.id); if (item) openWriter(item); }}><span>{draft.region}</span>{draft.title}</button>)}</div> : <div className="draft-empty"><b>Ainda vazio.</b><p>Abra uma ficha e salve o modelo completo aqui.</p></div>}<pre>{output}</pre><div className="draft-actions"><button type="button" className="secondary" onClick={() => setDrafts([])} disabled={!drafts.length}>Limpar</button><button type="button" className="primary" onClick={copy} disabled={!drafts.length}>{copied ? "Copiado" : "Copiar modelo"}</button></div></section>}
@@ -616,12 +611,8 @@ COMENTÁRIOS
       : region !== "Todos" ? <section className="portal-library module-library"><div className="module-library-cover"><img src={regionModules[region]?.cover} alt=""/><div><p className="section-label">MÓDULO DE ESTUDO</p><h2>{region}</h2><p>{regionModules[region]?.description}</p><span>{visible.length} {visible.length === 1 ? "ficha" : "fichas"} em ordem alfabética</span></div></div><div className="portal-section-head module-results-head"><div><h3>Fichas do módulo</h3></div><button type="button" onClick={() => openRegion("Todos")}>← Todas as regiões</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : showAll ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">CATÁLOGO COMPLETO</p><h2>Todas as fichas</h2><p>{references.length} modelos organizados alfabeticamente.</p></div><button type="button" onClick={() => openRegion("Todos")}>← Voltar ao início</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : !search && <section className="home-dashboard">
-        <section className="region-explorer" aria-labelledby="region-explorer-title">
-          <div className="home-section-head"><div><p className="section-label">CONTEÚDOS DISPONÍVEIS</p><h2 id="region-explorer-title">Estude por região</h2><p>Escolha uma área anatômica para abrir todas as fichas relacionadas.</p></div><div className="region-carousel-actions"><button type="button" aria-label="Voltar regiões" onClick={() => scrollRegions(-1)}>←</button><button type="button" aria-label="Avançar regiões" onClick={() => scrollRegions(1)}>→</button></div></div>
-          <div className="region-card-row" ref={regionCarousel}>{regionOrder.map((item) => { const count = references.filter((reference) => reference.region === item).length; return <button className="region-card" type="button" key={item} onClick={() => openRegion(item)} aria-label={`Abrir ${item}: ${count} fichas`}><img src={regionModules[item].icon} alt="" loading="lazy" decoding="async"/><span><b>{item}</b><small>{count} {count === 1 ? "ficha" : "fichas"}</small></span></button>; })}</div>
-        </section>
         <section className="continue-section" aria-labelledby="continue-title">
-          <div className="home-section-head"><div><p className="section-label">SUA BIBLIOTECA</p><h2 id="continue-title">{recentIds.length ? "Continuar estudando" : "Comece por aqui"}</h2><p>{recentIds.length ? "As últimas fichas abertas neste navegador." : "Uma seleção inicial com diferentes regiões anatômicas."}</p></div><button className="view-all" type="button" onClick={openAllCards}>Ver todas as fichas →</button></div>
+          <div className="home-section-head"><div><h2 id="continue-title">{recentIds.length ? "Continuar estudando" : "Comece por aqui"}</h2><p>{recentIds.length ? "As últimas fichas abertas neste navegador." : "Uma seleção inicial com diferentes regiões anatômicas."}</p></div><button className="view-all" type="button" onClick={openAllCards}>Ver todas as fichas →</button></div>
           <div className="reference-grid continue-grid">{continueItems.map(renderLearningCard)}</div>
         </section>
       </section>}
