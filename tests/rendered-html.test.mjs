@@ -26,13 +26,13 @@ test("server-renders the AtlasRad library", async () => {
   assert.match(html, /O que você quer estudar\?/);
   assert.match(html, /class="hero-search"/);
   assert.match(html, /class="region-card-row"/);
-  assert.match(html, /Abrir Tórax: 60 fichas/);
+  assert.match(html, /Filtrar por Tórax: 60 fichas/);
   assert.match(html, /Comece por aqui/);
   assert.match(html, /Materiais/);
   assert.doesNotMatch(html, /class="portal-sidebar"/);
-  assert.match(html, /Estudar por região anatômica/);
+  assert.match(html, /Filtrar por região anatômica/);
   assert.match(html, /class="reference-grid continue-grid"/);
-  assert.match(html, /Abrir conteúdo/);
+  assert.doesNotMatch(html, /Abrir conteúdo/);
   assert.doesNotMatch(html, /CÃO ·|GATO ·|CONTEXTO THRALL/);
   assert.match(html, /Pré-laudo Crânio/);
   assert.doesNotMatch(html, /Your site is taking shape|Building your site/);
@@ -72,7 +72,10 @@ test("keeps the report model unified and the study context available", async () 
   assert.match(page, /setRecentIds\(\(current\) => \[item\.id,/);
   assert.match(page, /\.slice\(0, 8\)/);
   assert.match(page, /catalog: true/);
-  assert.match(page, /className="region-card"/);
+  assert.match(page, /className=\{`region-card\$\{selected \? " active" : ""\}`\}/);
+  assert.match(page, /aria-pressed=\{selected\}/);
+  assert.match(page, /className="portal-library filtered-library"/);
+  assert.doesNotMatch(page, /<p>\{item\.model\}<\/p>/);
   assert.match(page, /event\.key === "Enter" \|\| event\.key === " "/);
   assert.match(page, /aria-label="Livros de consulta"/);
   assert.match(page, /https:\/\/drive\.google\.com\/file\/d\/122caod-x9mungOKW22H1EuQtHo9N50Ws/);
