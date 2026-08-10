@@ -400,3 +400,21 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
   .clinical-grid{display:block;padding:12px 12px 38px}.clinical-reference,.clinical-editor{margin-bottom:12px}.ready-block,.recognition-card,.consult-card,.thrall-context-card,.editor-card{padding:15px}.ready-block>p:last-child{font-size:12px;line-height:1.62}
   .clinical-editor .full-model-editor,.clinical-editor label:first-of-type .full-model-editor{min-height:450px;max-height:none;font-size:16px;line-height:1.58}
 }
+
+/* Celular — regiões sempre visíveis em uma grade fixa 3 × 3. */
+@media(max-width:600px){
+  .portal-hero .region-card-row{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:start;
+    justify-items:center;
+    gap:14px 10px;
+    overflow:visible;
+    margin:16px 0 2px;
+    padding:0
+  }
+  .region-card{width:100%;min-width:0;height:auto;display:flex;align-items:center;gap:6px}
+  .region-card img{width:58px;height:58px;flex-basis:58px}
+  .region-card b{font-size:10px;line-height:1.2}
+}
