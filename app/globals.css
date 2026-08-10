@@ -73,6 +73,7 @@
   .portal-library{padding-top:24px}
   .course-card-cover{height:170px}
 }
+
 body>main:not(.portal)>header{position:sticky;top:0;z-index:30}
 
 /* Densidade confortável para notebooks e monitores do Mac. */
@@ -348,4 +349,54 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
   .continue-grid{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:17px}.continue-grid::-webkit-scrollbar{display:none}.continue-grid .course-style-card{display:flex!important;flex:0 0 72vw;min-height:0!important;scroll-snap-align:start}.continue-grid .course-card-cover{height:126px}
   .portal-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.portal-results .course-card-cover{height:112px}.portal-results .course-card-body{min-height:66px;padding:11px 12px 13px}.portal-results .course-style-card h3{font-size:13px}
   .module-library{padding-top:30px}.module-library-cover{min-height:190px;margin:-30px -16px 28px;padding:34px 18px 24px}.module-library-cover h2{font-size:36px}.module-results-head{display:flex;align-items:center}.module-results-head h3{font-size:22px}
+}
+
+/* Ficha de consulta — proporção editorial compacta e marca com contraste. */
+.writing-mode>header,.thrall-guide-page>header{
+  position:sticky;
+  z-index:45;
+  top:0;
+  height:50px;
+  min-height:50px!important;
+  padding:0 clamp(14px,2vw,28px);
+  gap:12px;
+  flex-wrap:nowrap;
+  border-bottom:1px solid rgba(203,229,219,.14);
+  background:linear-gradient(90deg,#102a2d 0%,#112e31 100%);
+  color:#f7f6ef;
+  box-shadow:0 1px 10px rgba(8,31,33,.16)
+}
+.writing-mode>header .atlasrad-brand.compact,.thrall-guide-page>header .atlasrad-brand.compact{min-width:82px}
+.writing-mode>header .atlasrad-wordmark strong,.thrall-guide-page>header .atlasrad-wordmark strong{color:#f7f6ef;font-size:16px}
+.writing-mode>header .atlasrad-wordmark strong+strong,.thrall-guide-page>header .atlasrad-wordmark strong+strong{color:var(--coral)}
+.writing-mode>header>p,.thrall-guide-page>header>p{margin:0;padding-left:12px;border-left:1px solid rgba(203,229,219,.26);color:#b9ccc5;font-size:9px;letter-spacing:.35px;white-space:nowrap}
+.writing-mode>header .book-links,.thrall-guide-page>header .book-links{gap:5px;margin-left:auto}
+.writing-mode>header .book-links a,.thrall-guide-page>header .book-links a,.writing-mode>header .back,.thrall-guide-page>header .back{min-height:30px;padding:0 9px;border-color:rgba(203,229,219,.18);border-radius:7px;background:transparent;color:#dce9e4;font-size:9px;box-shadow:none}
+.writing-mode>header .book-links a:hover,.thrall-guide-page>header .book-links a:hover,.writing-mode>header .back:hover,.thrall-guide-page>header .back:hover{background:rgba(255,255,255,.1);color:#fff}
+.writing-mode>header .back,.thrall-guide-page>header .back{margin-left:0;white-space:nowrap}
+.writing-head{padding:25px clamp(20px,4.2vw,64px) 24px;background:linear-gradient(110deg,#e5f0e9,#fff7ef)}
+.writing-head .eyebrow{margin-bottom:9px;font-size:9px;letter-spacing:1.15px}
+.writing-head h1{font-size:clamp(30px,3.1vw,42px);line-height:1.02;letter-spacing:-1.65px}
+.writing-head>p:last-child{max-width:760px;margin-top:11px;font-size:12px;line-height:1.52}
+.clinical-grid{width:min(100%,1560px);margin:0 auto;padding:20px clamp(20px,4.2vw,64px) 52px;grid-template-columns:minmax(0,1.28fr) minmax(300px,.72fr);gap:16px}
+.clinical-reference{gap:12px}
+.ready-texts{border-color:#d9e2dc;background:#d9e2dc}
+.ready-block,.recognition-card,.consult-card,.thrall-context-card,.editor-card{padding:18px}
+.ready-block .section-label,.recognition-card .section-label,.consult-card .section-label,.thrall-context-card .section-label,.editor-card .section-label{margin-bottom:10px;font-size:9px}
+.ready-block>p:last-child{font-size:12.5px;line-height:1.62}
+.recognition-card h2,.thrall-context-card h2,.editor-card h2{font-size:20px;letter-spacing:-.7px;margin-bottom:11px}
+.recognition-card ul,.consult-card ul,.context-disclosure-panel{font-size:11.5px;line-height:1.62}
+.clinical-editor{top:66px;box-shadow:5px 5px 0 #e5ebe6}
+.editor-help{margin:-2px 0 13px;font-size:11px;line-height:1.48}
+.editor-card label{font-size:10.5px}
+.clinical-editor .full-model-editor,.clinical-editor label:first-of-type .full-model-editor{min-height:520px;max-height:68vh;padding:12px;font-size:12px;line-height:1.62}
+.writing-actions button{min-height:38px;padding:8px 10px;font-size:10px}
+@media(max-width:1000px){.clinical-grid{grid-template-columns:1fr;padding-top:16px}.clinical-editor{position:static}}
+@media(max-width:720px){
+  .writing-mode>header,.thrall-guide-page>header{height:50px;min-height:50px!important;padding:0 14px;gap:8px}
+  .writing-mode>header>p,.thrall-guide-page>header>p,.writing-mode>header .book-links,.thrall-guide-page>header .book-links{display:none}
+  .writing-mode>header .back,.thrall-guide-page>header .back{margin-left:auto;min-height:32px}
+  .writing-head{padding:20px 16px 19px}.writing-head .eyebrow{margin-bottom:7px}.writing-head h1{font-size:30px;letter-spacing:-1.2px}.writing-head>p:last-child{margin-top:9px;font-size:11.5px;line-height:1.48}
+  .clinical-grid{display:block;padding:12px 12px 38px}.clinical-reference,.clinical-editor{margin-bottom:12px}.ready-block,.recognition-card,.consult-card,.thrall-context-card,.editor-card{padding:15px}.ready-block>p:last-child{font-size:12px;line-height:1.62}
+  .clinical-editor .full-model-editor,.clinical-editor label:first-of-type .full-model-editor{min-height:450px;max-height:none;font-size:16px;line-height:1.58}
 }
