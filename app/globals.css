@@ -332,7 +332,6 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
 
 @media(max-width:1100px){
   .portal-header{grid-template-columns:auto minmax(220px,1fr) auto}.portal-header .portal-brand{min-width:104px}.header-actions{gap:4px}
-  .portal-hero .region-card-row{justify-content:flex-start}
 }
 @media(max-width:900px){.continue-grid,.portal-results{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
@@ -345,7 +344,7 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
   .portal{padding-top:50px}.portal-header{min-height:50px;height:50px;padding:0 10px}.atlasrad-wordmark strong{font-size:15px}.header-actions button,.materials-menu>summary{min-height:29px;padding:0 7px;font-size:8px}.header-guide-button{display:flex!important}.header-draft-button{font-size:0!important}.header-draft-button:before{content:"Rascunho";font-size:8px}.materials-menu>div{right:-95px}
   .portal-hero{padding:15px 14px 10px}.portal-hero h1{font-size:26px;line-height:1.05;letter-spacing:-1px}.hero-search{width:100%;min-height:46px;margin-top:11px;padding-inline:13px;border-radius:13px}.hero-search input{font-size:14px}
   .compact-filter-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}.compact-filter-head>button{margin-top:0}.filter-summary{gap:7px}.filter-summary h2{font-size:22px}.filter-summary span{font-size:8px}
-  .continue-section{padding-inline:14px}.continue-section .home-section-head{align-items:flex-start;gap:8px}.home-section-head h2{font-size:21px;white-space:nowrap}.continue-section .home-section-head>.view-all{font-size:8px;white-space:nowrap}.portal-hero .region-card-row{width:calc(100% + 14px);align-self:flex-start;margin-top:14px;margin-right:-14px;gap:8px}.region-card{flex-basis:54px;min-width:54px;height:63px}.region-card img{width:44px;height:44px;flex-basis:44px}.region-card b{font-size:8px}
+  .continue-section{padding-inline:14px}.continue-section .home-section-head{align-items:flex-start;gap:8px}.home-section-head h2{font-size:21px;white-space:nowrap}.continue-section .home-section-head>.view-all{font-size:8px;white-space:nowrap}.portal-hero .region-card-row{width:calc(100% + 14px);align-self:flex-start;justify-content:flex-start;margin-top:14px;margin-right:-14px;gap:8px}.region-card{flex-basis:54px;min-width:54px;height:63px}.region-card img{width:44px;height:44px;flex-basis:44px}.region-card b{font-size:8px}
   .continue-grid{display:flex;gap:13px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:17px}.continue-grid::-webkit-scrollbar{display:none}.continue-grid .course-style-card{display:flex!important;flex:0 0 72vw;min-height:0!important;scroll-snap-align:start}.continue-grid .course-card-cover{height:126px}
   .portal-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.portal-results .course-card-cover{height:112px}.portal-results .course-card-body{min-height:66px;padding:11px 12px 13px}.portal-results .course-style-card h3{font-size:13px}
   .module-library{padding-top:30px}.module-library-cover{min-height:190px;margin:-30px -16px 28px;padding:34px 18px 24px}.module-library-cover h2{font-size:36px}.module-results-head{display:flex;align-items:center}.module-results-head h3{font-size:22px}
