@@ -38,6 +38,13 @@ function BookLinks() {
   return <nav className="book-links" aria-label="Livros de consulta"><a href="https://drive.google.com/file/d/122caod-x9mungOKW22H1EuQtHo9N50Ws" target="_blank" rel="noopener noreferrer">Livro de radiologia <span>↗</span></a><a href="https://drive.google.com/file/d/1S1TdlfXlJa1QRKYf1JjDkS2Lgd1txFUt" target="_blank" rel="noopener noreferrer">Essencial <span>↗</span></a></nav>;
 }
 
+function AtlasRadBrand({ compact = false }: { compact?: boolean }) {
+  return <div className={`brand atlasrad-brand${compact ? " compact" : ""}`} aria-label="AtlasRad — Biblioteca de radiologia veterinária">
+    <span className="atlasrad-mark" aria-hidden="true"><i /><b /><em /></span>
+    <span className="atlasrad-wordmark"><strong>ATLAS</strong><strong>RAD</strong><small>Biblioteca de radiologia veterinária</small></span>
+  </div>;
+}
+
 const cranioPreLaudo = `- Calota craniana sem alterações radiográficas dignas de nota;\n- Cavidades nasais, seios frontais e osso vômer com adequada visibilização do padrão trabecular de conchas nasais e etmoturbinados;\n- Corpos mandibulares e ramos maxilares sem evidências radiográficas de alterações;\n- Arcos zigomáticos preservados;\n- Articulações temporomandibulares congruentes e coaptadas;\n- Bulas timpânicas e condutos auditivos preservados;\n- Dentes e alvéolos dentários habituais;\n- Demais estruturas passíveis de avaliação sem evidências radiográficas sugestivas de alterações pelas incidências realizadas.`;
 
 const regionGuide: Record<string, string[]> = {
@@ -517,7 +524,7 @@ COMENTÁRIOS
   const copy = async () => { await navigator.clipboard.writeText(formatReportText(output)); setCopied(true); window.setTimeout(() => setCopied(false), 1800); };
 
   if (guideOpen) return <main className="thrall-guide-page">
-    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={goBack}>← Voltar à biblioteca</button></header>
+    <header><AtlasRadBrand compact /><p>Guia de interpretação</p><BookLinks/><button className="back" type="button" onClick={goBack}>← Voltar à biblioteca</button></header>
     <section className="guide-hero"><p className="eyebrow">SÍNTESE APLICADA ATLASRAD</p><h1>Entenda o sinal antes de concluir.</h1><p>Um roteiro prático para transformar a observação radiográfica em descrição, impressão e recomendação, reunindo técnica, trauma, ortopedia e raciocínio diferencial.</p><div className="guide-stats"><span><b>{references.length}</b> fichas relacionadas</span><span><b>{thrallStudyGuides.length}</b> módulos de leitura</span><span><b>1</b> biblioteca integrada</span></div></section>
     <section className="guide-shell">
       <aside className="guide-index"><p className="section-label">NESTE GUIA</p>{thrallStudyGuides.map((guide, index) => <a href={`#${guide.id}`} key={guide.id}><span>{String(index + 1).padStart(2, "0")}</span>{guide.title}</a>)}</aside>
@@ -526,7 +533,7 @@ COMENTÁRIOS
   </main>;
 
   if (active) return <main className="writing-mode">
-    <header><div className="brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div><p>Ficha de consulta</p><BookLinks/><button className="back" type="button" onClick={goBack}>← Voltar à biblioteca</button></header>
+    <header><AtlasRadBrand compact /><p>Ficha de consulta</p><BookLinks/><button className="back" type="button" onClick={goBack}>← Voltar à biblioteca</button></header>
     <section className="writing-head"><p className="eyebrow">{active.kind === "pre-laudo" ? "MODELO PRONTO" : "ALTERAÇÃO RADIOGRÁFICA"} · {active.region.toUpperCase()}</p><h1>{active.title}</h1><p>Veja como a alteração aparece, consulte uma descrição completa e leve uma impressão diagnóstica direta para o seu rascunho.</p></section>
     <section className="clinical-grid">
       <section className="clinical-reference">
@@ -544,7 +551,7 @@ COMENTÁRIOS
 
   return <main className="portal">
     <header className="portal-header">
-      <div className="brand portal-brand"><span className="brand-mark">A</span><span>ATLAS<span>RAD</span></span></div>
+      <AtlasRadBrand />
       <label className="portal-search"><span>⌕</span><input aria-label="Buscar modelo" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" }))); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
       <BookLinks/>
       <button className="header-guide-button" type="button" onClick={openGuide}>Guia de interpretação</button>

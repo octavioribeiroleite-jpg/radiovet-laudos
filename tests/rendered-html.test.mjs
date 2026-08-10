@@ -20,7 +20,9 @@ test("server-renders the AtlasRad library", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>AtlasRad \| Auxiliador de laudos radiográficos<\/title>/i);
+  assert.match(html, /<title>AtlasRad \| Biblioteca de radiologia veterinária<\/title>/i);
+  assert.match(html, /Biblioteca de radiologia veterinária/);
+  assert.match(html, /class="brand atlasrad-brand"/);
   assert.match(html, /223(?:<!-- -->)? FICHAS \+ GUIA DE INTERPRETAÇÃO/);
   assert.match(html, /Abrir guia de interpretação/);
   assert.match(html, /class="portal-sidebar"/);
