@@ -564,3 +564,79 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
   .portal .portal-results{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px}
   .portal .portal-results .course-style-card{max-width:none}
 }
+
+/* Biblioteca vertical: sem carrosseis laterais e com o titulo fora da imagem. */
+.portal .region-card-row{
+  flex-wrap:wrap;
+  overflow:visible;
+  overscroll-behavior:auto;
+  scroll-snap-type:none
+}
+.portal .spotify-card-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(190px,224px));
+  justify-content:start;
+  gap:15px;
+  overflow:visible;
+  overscroll-behavior:auto;
+  scroll-snap-type:none;
+  padding:2px 2px 14px
+}
+.portal .spotify-card-row .course-style-card{
+  width:100%;
+  max-width:224px;
+  min-width:0;
+  flex:none;
+  scroll-snap-align:none
+}
+.portal .course-style-card,
+.portal .spotify-card-row .course-style-card,
+.portal .portal-results .course-style-card{
+  aspect-ratio:auto;
+  overflow:hidden;
+  background:#fff
+}
+.portal .course-style-card .course-card-cover,
+.portal .spotify-card-row .course-card-cover,
+.portal .portal-results .course-card-cover{
+  position:relative;
+  inset:auto;
+  height:132px!important
+}
+.portal .course-style-card .course-card-body,
+.portal .spotify-card-row .course-card-body,
+.portal .portal-results .course-card-body{
+  position:static;
+  inset:auto;
+  min-height:50px!important;
+  justify-content:center;
+  padding:10px 11px 11px;
+  border-top:1px solid #e1e8e4;
+  border-left:0;
+  background:#fff;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none
+}
+.portal .course-style-card.ready-model .course-card-body{
+  border-top-color:#efb19f;
+  border-left:0
+}
+
+@media(max-width:600px){
+  .portal .spotify-card-row{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:11px;
+    overflow:visible;
+    padding-bottom:12px
+  }
+  .portal .spotify-card-row .course-style-card{max-width:none}
+  .portal .course-style-card .course-card-cover,
+  .portal .spotify-card-row .course-card-cover,
+  .portal .portal-results .course-card-cover{height:108px!important}
+  .portal .course-style-card .course-card-body,
+  .portal .spotify-card-row .course-card-body,
+  .portal .portal-results .course-card-body{
+    min-height:54px!important;
+    padding:9px 9px 10px
+  }
+}
