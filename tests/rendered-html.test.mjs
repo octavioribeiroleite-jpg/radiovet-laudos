@@ -32,6 +32,8 @@ test("server-renders the AtlasRad library", async () => {
   assert.doesNotMatch(html, /class="portal-sidebar"/);
   assert.match(html, /Filtrar por região anatômica/);
   assert.match(html, /class="reference-grid continue-grid"/);
+  assert.match(html, /class="continue-circle-card"/);
+  assert.doesNotMatch(html, /Buscar modelo no cabeçalho/);
   assert.doesNotMatch(html, /Abrir conteúdo/);
   assert.doesNotMatch(html, /CÃO ·|GATO ·|CONTEXTO THRALL/);
   assert.match(html, /Pré-laudo Crânio/);
@@ -69,6 +71,7 @@ test("keeps the report model unified and the study context available", async () 
   assert.doesNotMatch(page, /regionCarousel\.current/);
   assert.doesNotMatch(page, /row\.scrollBy/);
   assert.match(page, /atlasrad-recent/);
+  assert.doesNotMatch(page, /compactSearch|portal-search-compact/);
   assert.match(page, /setRecentIds\(\(current\) => \[item\.id,/);
   assert.match(page, /\.slice\(0, 8\)/);
   assert.match(page, /catalog: true/);

@@ -389,7 +389,6 @@ export default function Home() {
   const [showAll, setShowAll] = useState(false);
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const [recentLoaded, setRecentLoaded] = useState(false);
-  const [compactSearch, setCompactSearch] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -430,13 +429,6 @@ export default function Home() {
   useEffect(() => {
     if (recentLoaded) window.localStorage.setItem("atlasrad-recent", JSON.stringify(recentIds));
   }, [recentIds, recentLoaded]);
-
-  useEffect(() => {
-    const updateCompactSearch = () => setCompactSearch(window.scrollY > 230);
-    updateCompactSearch();
-    window.addEventListener("scroll", updateCompactSearch, { passive: true });
-    return () => window.removeEventListener("scroll", updateCompactSearch);
-  }, []);
 
   useEffect(() => {
     if (!saved) return;
@@ -546,6 +538,12 @@ COMENTÁRIOS
       <h3>{item.title}</h3>
     </div>
   </article>;
+  const renderContinueCard = (item: Reference) => <button className="continue-circle-card" type="button" key={item.id} aria-label={`Abrir ficha completa: ${item.title}`} title={item.title} onClick={() => openWriter(item)}>
+    <span className={`continue-circle-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
+      <img src={regionModules[item.region]?.cover} alt="" loading="lazy" decoding="async" />
+    </span>
+    <strong>{item.title}</strong>
+  </button>;
   const saveDraft = () => {
     if (!active || !fullText.trim()) return;
     const draft = { id: active.id, title: active.title, region: active.region, fullText: formatReportText(fullText) };
@@ -586,8 +584,7 @@ COMENTÁRIOS
   return <main className="portal">
     <header className="portal-header">
       <button className="header-home-button" type="button" onClick={() => openRegion("Todos")} aria-label="Voltar ao início"><AtlasRadBrand /></button>
-      <label className={`portal-search portal-search-compact${compactSearch || search || showAll ? " visible" : ""}`}><span>⌕</span><input aria-label="Buscar modelo no cabeçalho" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); setShowAll(false); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
-        <div className="header-actions" role="group" aria-label="Acessos rápidos">
+      <div className="header-actions" role="group" aria-label="Acessos rápidos">
         <details className="materials-menu"><summary>Materiais</summary><div><BookLinks/></div></details>
         <button className="header-guide-button" type="button" onClick={openGuide}>Guia</button>
         <button className={`header-draft-button${draftOpen ? " active" : ""}`} type="button" onClick={() => setDraftOpen((current) => !current)}>Rascunho <span>{drafts.length}</span></button>
@@ -609,7 +606,7 @@ COMENTÁRIOS
       : !search && <section className="home-dashboard">
         <section className="continue-section" aria-labelledby="continue-title">
           <div className="home-section-head"><div><h2 id="continue-title">{recentIds.length ? "Continuar estudando" : "Comece por aqui"}</h2><p>{recentIds.length ? "As últimas fichas abertas neste navegador." : "Uma seleção inicial com diferentes regiões anatômicas."}</p></div><button className="view-all" type="button" onClick={openAllCards}>Ver todas as fichas →</button></div>
-          <div className="reference-grid continue-grid">{continueItems.map(renderLearningCard)}</div>
+          <div className="reference-grid continue-grid">{continueItems.map(renderContinueCard)}</div>
         </section>
       </section>}
     </section>
