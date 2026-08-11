@@ -95,11 +95,15 @@ test("keeps the report model unified and the study context available", async () 
   assert.match(context, /Lesões ósseas e agressividade/);
   assert.match(context, /Padrões pulmonares/);
   assert.match(context, /Leitura sistemática do abdômen/);
-  assert.match(styles, /\.ready-block>p:last-child\{[^}]*font-family:inherit;font-size:12\.5px;font-weight:400/);
-  assert.match(styles, /\.clinical-editor \.full-model-editor,[^{]+\{[^}]*font-family:inherit;font-size:12\.5px;font-weight:400/);
+  assert.match(styles, /\.ready-block>p:last-child\{[^}]*font-family:inherit;font-size:13\.5px;font-weight:400/);
+  assert.match(styles, /\.clinical-editor \.full-model-editor,[^{]+\{[^}]*font-family:inherit;font-size:13\.5px;font-weight:400/);
   assert.match(styles, /\.ready-block>p:last-child\{font-size:14px;line-height:1\.55\}/);
   assert.match(styles, /\.full-model-editor\{min-height:450px;max-height:none;font-size:14px;line-height:1\.55\}/);
   assert.match(styles, /@media\(max-width:1100px\) and \(min-width:821px\)/);
   assert.match(styles, /grid-template-columns:minmax\(0,1\.15fr\) minmax\(300px,\.85fr\)/);
-  assert.match(styles, /font-size:11\.5px;font-weight:400;line-height:1\.55/);
+  assert.match(styles, /font-size:12\.5px;font-weight:400;line-height:1\.55/);
+  assert.match(styles, /\.region-card img\{[^}]*width:54px;height:54px/);
+  assert.match(styles, /\.continue-circle-cover\{width:clamp\(80px,6\.9vw,104px\)/);
+  assert.match(styles, /\.continue-circle-card strong\{[^}]*font-size:11px/);
+  assert.match(styles, /\.course-style-card \.course-card-cover,[^{]+\{height:150px\}/);
 });
