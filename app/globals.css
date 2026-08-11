@@ -74,6 +74,66 @@
   .course-card-cover{height:170px}
 }
 
+/* Página inicial 2026 — navegação editorial inspirada em prateleiras. */
+.portal{padding-top:64px!important;background:#f4f6f3}
+.portal-header{
+  height:64px!important;
+  min-height:64px!important;
+  grid-template-columns:minmax(118px,.55fr) minmax(330px,620px) minmax(235px,.55fr)!important;
+  gap:18px;
+  padding:0 clamp(18px,2.4vw,38px);
+  background:linear-gradient(90deg,#102a2d,#123437)
+}
+.portal-header .header-actions{grid-column:3;justify-self:end}
+.header-global-search{width:100%;height:42px;display:flex;align-items:center;gap:11px;padding:0 15px;border:1px solid rgba(205,229,220,.22);border-radius:21px;background:rgba(255,255,255,.09);color:#d9e9e3;transition:background .18s,border-color .18s,box-shadow .18s}
+.header-global-search:focus-within{border-color:rgba(203,229,219,.5);background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(143,199,180,.12)}
+.header-global-search span{font-size:20px;line-height:1}.header-global-search input{width:100%;border:0;outline:0;background:transparent;color:#fff;font:600 13px/1.2 inherit}.header-global-search input::placeholder{color:#b8cbc5}
+.portal-hero{padding:12px clamp(18px,3vw,46px) 13px!important;background:linear-gradient(180deg,#edf5f1,#f8faf7)!important}
+.portal-hero .region-card-row{width:min(980px,100%);margin:0 auto;gap:clamp(15px,2.1vw,28px)}
+.region-card{flex-basis:70px;min-width:70px;height:82px;gap:7px}
+.region-card img{width:58px;height:58px;flex-basis:58px}.region-card b{font-size:10.5px}
+.home-dashboard{padding:27px clamp(20px,4vw,58px) 54px;background:#f4f6f3}
+.spotify-home-shelf{width:100%;margin:0 0 35px}
+.spotify-home-shelf:last-child{margin-bottom:0}
+.spotify-home-shelf .home-section-head{align-items:flex-end;margin-bottom:14px}
+.spotify-home-shelf .home-section-head h2{font-size:24px;letter-spacing:-.75px}
+.spotify-home-shelf .home-section-head>div>p:last-child{font-size:10.5px}
+.spotify-home-shelf .view-all{min-height:32px;padding:0 5px;border:0;background:transparent;color:#356f60;font-size:10px;font-weight:800}
+.spotify-card-row{display:flex;justify-content:flex-start;gap:14px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding:2px 2px 14px;scrollbar-width:none}
+.spotify-card-row::-webkit-scrollbar{display:none}
+.spotify-card-row .course-style-card{flex:0 0 clamp(174px,15.4vw,224px);scroll-snap-align:start}
+.course-style-card,.spotify-card-row .course-style-card,.portal-results .course-style-card{position:relative;isolation:isolate;aspect-ratio:4/3;min-height:0!important;overflow:hidden;border:1px solid rgba(35,72,67,.09);border-radius:10px;background:#102a2d;box-shadow:0 7px 20px rgba(22,54,50,.09)}
+.course-style-card .course-card-cover,.spotify-card-row .course-card-cover,.portal-results .course-card-cover{position:absolute;inset:0;height:100%!important}
+.course-card-cover img{width:100%;height:100%;object-fit:cover;transition:transform .24s,filter .24s}
+.course-style-card .course-card-body,.spotify-card-row .course-card-body,.portal-results .course-card-body{position:absolute;z-index:3;inset:auto 0 0;min-height:43px!important;display:flex;align-items:center;padding:9px 11px 10px 12px;border-left:4px solid #5e9a87;background:rgba(252,251,246,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.course-style-card.ready-model .course-card-body{border-left-color:var(--coral)}
+.course-style-card h3,.spotify-card-row .course-style-card h3,.portal-results .course-style-card h3{margin:0;font-size:12px;line-height:1.25;font-weight:750;color:#183638}
+.course-style-card:hover,.course-style-card:focus-visible{transform:translateY(-3px);box-shadow:0 13px 28px rgba(22,54,50,.17)}
+.course-style-card:hover .course-card-cover img,.course-style-card:focus-visible .course-card-cover img{transform:scale(1.035);filter:contrast(1.05)}
+.portal-library{padding:24px clamp(20px,3.2vw,46px) 52px}.filtered-library{padding-top:20px}
+.portal-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,230px));justify-content:start;gap:15px}
+.portal-results .course-style-card{width:100%}
+
+@media(max-width:1180px){
+  .portal-header{grid-template-columns:minmax(108px,.38fr) minmax(300px,1fr) auto!important;gap:12px}
+  .spotify-card-row .course-style-card{flex-basis:205px}
+}
+@media(max-width:860px){
+  .portal-header{grid-template-columns:auto 1fr!important;min-height:102px!important;height:102px!important;padding:7px 14px;gap:6px 12px}
+  .portal{padding-top:102px!important}
+  .portal-header .header-actions{grid-column:2;grid-row:1}
+  .header-global-search{grid-column:1/-1;grid-row:2;height:40px}
+  .spotify-card-row .course-style-card{flex-basis:198px}
+}
+@media(max-width:600px){
+  .portal-header{min-height:96px!important;height:96px!important;padding:6px 10px}.portal{padding-top:96px!important}
+  .header-global-search{height:38px;padding-inline:12px}.header-global-search input{font-size:16px}.header-global-search span{font-size:18px}
+  .portal-hero{padding:14px 12px 15px!important}.portal-hero .region-card-row{gap:12px 8px;margin:0}.region-card{height:auto;gap:5px}.region-card img{width:62px;height:62px;flex-basis:62px}.region-card b{font-size:10px}
+  .home-dashboard{padding:21px 14px 34px}.spotify-home-shelf{margin-bottom:29px}.spotify-home-shelf .home-section-head{align-items:flex-end;gap:10px;margin-bottom:11px}.spotify-home-shelf .home-section-head h2{font-size:21px}.spotify-home-shelf .home-section-head>div>p:last-child{font-size:9px}.spotify-home-shelf .view-all{font-size:9px;white-space:nowrap}
+  .spotify-card-row{gap:11px;padding-bottom:12px}.spotify-card-row .course-style-card{flex-basis:44vw}
+  .portal-library{padding:20px 12px 38px}.portal-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.course-style-card .course-card-body,.spotify-card-row .course-card-body,.portal-results .course-card-body{min-height:39px!important;padding:8px 8px 8px 9px;border-left-width:3px}.course-style-card h3,.spotify-card-row .course-style-card h3,.portal-results .course-style-card h3{font-size:11px}
+}
+
 body>main:not(.portal)>header{position:sticky;top:0;z-index:30}
 
 /* Densidade confortável para notebooks e monitores do Mac. */
@@ -469,4 +529,38 @@ body>main:not(.portal)>header{min-height:64px;height:auto}
   .continue-circle-cover{width:clamp(64px,18vw,76px);border-width:3px}
   .continue-circle-card{width:100%;padding:2px;gap:5px}
   .continue-circle-card strong{font-size:9.5px;line-height:1.2}
+}
+
+/* Precedência final da biblioteca: cards não crescem em monitores largos. */
+.portal{padding-top:64px!important}
+.portal .portal-header{
+  height:64px!important;
+  min-height:64px!important;
+  grid-template-columns:minmax(180px,1fr) minmax(360px,620px) minmax(300px,1fr)!important;
+  gap:18px;
+  padding:0 clamp(18px,2.4vw,38px)
+}
+.portal .portal-header .header-home-button{grid-column:1;justify-self:start}
+.portal .portal-header .header-global-search{grid-column:2;justify-self:center}
+.portal .portal-header .header-actions{grid-column:3;justify-self:end}
+.portal .portal-results{
+  grid-template-columns:repeat(auto-fill,minmax(190px,230px))!important;
+  justify-content:start;
+  gap:15px
+}
+.portal .portal-results .course-style-card{width:100%;max-width:230px}
+
+@media(max-width:860px){
+  .portal{padding-top:102px!important}
+  .portal .portal-header{height:102px!important;min-height:102px!important;grid-template-columns:auto 1fr!important;grid-template-rows:42px 42px;gap:4px 12px;padding:7px 14px}
+  .portal .portal-header .header-home-button{grid-column:1;grid-row:1}
+  .portal .portal-header .header-actions{grid-column:2;grid-row:1}
+  .portal .portal-header .header-global-search{grid-column:1/-1;grid-row:2;width:100%;height:40px}
+}
+@media(max-width:600px){
+  .portal{padding-top:96px!important}
+  .portal .portal-header{height:96px!important;min-height:96px!important;grid-template-rows:40px 38px;padding:6px 10px}
+  .portal .portal-header .header-global-search{height:38px}
+  .portal .portal-results{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px}
+  .portal .portal-results .course-style-card{max-width:none}
 }

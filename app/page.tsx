@@ -482,6 +482,10 @@ export default function Home() {
     const fallback = regionOrder.map((module) => references.find((item) => item.region === module)).filter((item): item is Reference => Boolean(item));
     return [...recent, ...fallback.filter((item) => !recent.some((recentItem) => recentItem.id === item.id))].slice(0, 8);
   }, [recentIds]);
+  const readyModelItems = useMemo(() => references.filter((item) => item.kind === "pre-laudo" || item.complete).slice(0, 10), []);
+  const featuredItems = useMemo(() => regionOrder
+    .map((module) => references.find((item) => item.region === module && item.kind !== "pre-laudo"))
+    .filter((item): item is Reference => Boolean(item)), []);
   const output = drafts.length ? drafts.map((draft) => formatReportText(draft.fullText)).join("\n\n") : formatReportText(`RELATÓRIO RADIOGRÁFICO
 - [Adicione um modelo da biblioteca]
 
@@ -538,12 +542,6 @@ COMENTÁRIOS
       <h3>{item.title}</h3>
     </div>
   </article>;
-  const renderContinueCard = (item: Reference) => <button className="continue-circle-card" type="button" key={item.id} aria-label={`Abrir ficha completa: ${item.title}`} title={item.title} onClick={() => openWriter(item)}>
-    <span className={`continue-circle-cover tone-${regionModules[item.region]?.tone || "outros"}`}>
-      <img src={regionModules[item.region]?.cover} alt="" loading="lazy" decoding="async" />
-    </span>
-    <strong>{item.title}</strong>
-  </button>;
   const saveDraft = () => {
     if (!active || !fullText.trim()) return;
     const draft = { id: active.id, title: active.title, region: active.region, fullText: formatReportText(fullText) };
@@ -584,6 +582,7 @@ COMENTÁRIOS
   return <main className="portal">
     <header className="portal-header">
       <button className="header-home-button" type="button" onClick={() => openRegion("Todos")} aria-label="Voltar ao início"><AtlasRadBrand /></button>
+      <label className="header-global-search"><span aria-hidden="true">⌕</span><input aria-label="Pesquisar na biblioteca" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); setShowAll(false); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
       <div className="header-actions" role="group" aria-label="Acessos rápidos">
         <details className="materials-menu"><summary>Materiais</summary><div><BookLinks/></div></details>
         <button className="header-guide-button" type="button" onClick={openGuide}>Guia</button>
@@ -593,8 +592,6 @@ COMENTÁRIOS
     <section className="portal-main">
       {saved && <div className="save-notice" role="status">Modelo salvo no seu rascunho.</div>}
       {!showAll && <section className="portal-hero">
-        <div className="hero-copy"><h1>O que você quer estudar?</h1></div>
-        <label className="hero-search"><span>⌕</span><input aria-label="Pesquisar na biblioteca" value={search} onChange={(event) => { setSearch(event.target.value); setRegion("Todos"); setShowAll(false); }} placeholder="Pesquisar alteração, estrutura ou modelo" /></label>
         <nav className="region-card-row" aria-label="Filtrar por região anatômica">{regionOrder.map((item) => { const count = references.filter((reference) => reference.region === item).length; const selected = region === item; return <button className={`region-card${selected ? " active" : ""}`} type="button" key={item} onClick={() => openRegion(item)} aria-label={`Filtrar por ${item}: ${count} fichas`} aria-pressed={selected}><img src={regionModules[item].icon} alt="" loading="lazy" decoding="async"/><b>{item}</b></button>; })}</nav>
       </section>}
 
@@ -604,10 +601,9 @@ COMENTÁRIOS
       : region !== "Todos" ? <section className="portal-library filtered-library"><div className="portal-section-head compact-filter-head"><div className="filter-summary"><h2>{region}</h2><span>{visible.length} {visible.length === 1 ? "ficha" : "fichas"} · ordem alfabética</span></div><button type="button" onClick={() => openRegion("Todos")}>Ver todas ×</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : showAll ? <section className="portal-library"><div className="portal-section-head"><div><p className="section-label">CATÁLOGO COMPLETO</p><h2>Todas as fichas</h2><p>{references.length} modelos organizados alfabeticamente.</p></div><button type="button" onClick={() => openRegion("Todos")}>← Voltar ao início</button></div><div className="reference-grid portal-results">{visible.map(renderLearningCard)}</div></section>
       : !search && <section className="home-dashboard">
-        <section className="continue-section" aria-labelledby="continue-title">
-          <div className="home-section-head"><div><h2 id="continue-title">{recentIds.length ? "Continuar estudando" : "Comece por aqui"}</h2><p>{recentIds.length ? "As últimas fichas abertas neste navegador." : "Uma seleção inicial com diferentes regiões anatômicas."}</p></div><button className="view-all" type="button" onClick={openAllCards}>Ver todas as fichas →</button></div>
-          <div className="reference-grid continue-grid">{continueItems.map(renderContinueCard)}</div>
-        </section>
+        <section className="spotify-home-shelf" aria-labelledby="continue-title"><div className="home-section-head"><div><h2 id="continue-title">{recentIds.length ? "Continuar estudando" : "Comece por aqui"}</h2><p>{recentIds.length ? "As últimas fichas abertas neste navegador." : "Uma seleção inicial com diferentes regiões anatômicas."}</p></div><button className="view-all" type="button" onClick={openAllCards}>Ver tudo</button></div><div className="spotify-card-row">{continueItems.map(renderLearningCard)}</div></section>
+        <section className="spotify-home-shelf" aria-labelledby="ready-title"><div className="home-section-head"><div><h2 id="ready-title">Modelos completos</h2><p>Textos prontos para consultar, adaptar e salvar.</p></div><button className="view-all" type="button" onClick={openAllCards}>Mostrar tudo</button></div><div className="spotify-card-row">{readyModelItems.map(renderLearningCard)}</div></section>
+        <section className="spotify-home-shelf" aria-labelledby="featured-title"><div className="home-section-head"><div><h2 id="featured-title">Alterações em destaque</h2><p>Uma seleção equilibrada entre as regiões da biblioteca.</p></div><button className="view-all" type="button" onClick={openAllCards}>Mostrar tudo</button></div><div className="spotify-card-row">{featuredItems.map(renderLearningCard)}</div></section>
       </section>}
     </section>
   </main>;
