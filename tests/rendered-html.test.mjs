@@ -41,9 +41,10 @@ test("server-renders the AtlasRad library", async () => {
 });
 
 test("keeps the report model unified and the study context available", async () => {
-  const [page, context] = await Promise.all([
+  const [page, context, styles] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/thrall-context.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
 
   assert.match(page, /className="full-model-editor"/);
@@ -94,4 +95,8 @@ test("keeps the report model unified and the study context available", async () 
   assert.match(context, /Lesões ósseas e agressividade/);
   assert.match(context, /Padrões pulmonares/);
   assert.match(context, /Leitura sistemática do abdômen/);
+  assert.match(styles, /\.ready-block>p:last-child\{[^}]*font-family:inherit;font-size:12\.5px;font-weight:400/);
+  assert.match(styles, /\.clinical-editor \.full-model-editor,[^{]+\{[^}]*font-family:inherit;font-size:12\.5px;font-weight:400/);
+  assert.match(styles, /\.ready-block>p:last-child\{font-size:14px;line-height:1\.55\}/);
+  assert.match(styles, /\.full-model-editor\{min-height:450px;max-height:none;font-size:14px;line-height:1\.55\}/);
 });
