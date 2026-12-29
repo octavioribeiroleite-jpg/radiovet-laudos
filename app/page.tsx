@@ -157,7 +157,6 @@ function formatReportText(text: string) {
 }
 
 function fullModelText(item: Reference) {
-  if (item.model.trimStart().startsWith("RELATÓRIO RADIOGRÁFICO")) return item.model;
   return formatReportText(`RELATÓRIO RADIOGRÁFICO
 ${completeDescription(item)}
 
@@ -248,19 +247,18 @@ function directImpression(title: string, raw: string) {
 const references: Reference[] = [
   { id: "pre-laudo-cranio", title: "Pré-laudo Crânio", region: "Crânio", kind: "pre-laudo", model: cranioPreLaudo, impression: "Estruturas cranianas avaliadas sem alterações radiográficas dignas de nota.", appearance: ["Calota e estruturas ósseas preservadas.", "Cavidades, seios e bulas sem alterações.", "Articulações e estruturas dentárias habituais."], readingGuide: regionGuide["Crânio"], differentials: [], source: "Ebook 200 Descrições de Alterações Radiográficas, seção Pré-laudos." },
   ...ebookFindings.map((item, index) => {
-    const impressionParts = item.text.split("IMPRESSÕES DIAGNÓSTICAS");
-    const impression = (impressionParts.at(-1) || "").trim().replace(/^-+\s*/, "");
-    const reportBody = (impressionParts[0] || item.text).replace(/^RELATÓRIO RADIOGRÁFICO\s*/, "");
+    const parts = item.text.split(/\s+[–-]\s+(?=[A-ZÀ-Ú])/);
+    const last = parts.at(-1)?.trim() || item.text;
+    const description = parts[0]?.trim() || item.text;
     const detail = clinicalDetails[item.title] || {};
-    const appearance = reportBody.split("\n").map((line) => line.trim()).filter((line) => line.startsWith("-")).map((line) => line.replace(/^-\s*/, "").replace(/[.;]$/, "")).filter(Boolean).slice(0, 4);
+    const appearance = description.split(/,\s+/).map((part) => part.trim().replace(/[.;]$/, "")).filter(Boolean).slice(0, 4);
     return {
       id: `ebook-${index}`,
       title: item.title,
       region: item.region,
       kind: "alteração" as const,
-      complete: true,
-      model: item.text,
-      impression,
+      model: description,
+      impression: directImpression(item.title, last),
       appearance,
       readingGuide: regionGuide[item.region] || regionGuide["Outros"],
       differentials: ["Correlacionar com sinais clínicos, histórico e exames complementares."],
